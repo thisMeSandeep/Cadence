@@ -22,6 +22,8 @@ const envSchema = z.object({
   CLOUDINARY_API_SECRET: z.string().optional(),
   // Base folder under which all attachments are organized in Cloudinary.
   CLOUDINARY_FOLDER: z.string().default("cadence"),
+  // How often to send an SSE keep-alive ping, in ms. Below typical proxy idle timeouts (~30–60s).
+  SSE_KEEPALIVE_MS: z.coerce.number().default(25_000),
 });
 
 const parsed = envSchema.safeParse(process.env);
