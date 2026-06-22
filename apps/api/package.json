@@ -13,6 +13,7 @@
     "@cadence/db": "workspace:*",
     "@cadence/logger": "workspace:*",
     "@cadence/types": "workspace:*",
+    "@hono/zod-validator": "^0.8.0",
     "better-auth": "^1.6.20",
     "drizzle-orm": "^0.38.3",
     "hono": "^4.6.14",

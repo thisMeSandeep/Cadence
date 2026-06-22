@@ -1,8 +1,10 @@
 import { createMiddleware } from "hono/factory";
+import type { Logger } from "@cadence/logger";
 import { auth } from "../lib/auth";
 
-// The current user and session, attached to every request by sessionMiddleware.
+// Everything the request handlers can read off the Hono context.
 export type AppVariables = {
+  logger: Logger;
   user: typeof auth.$Infer.Session.user | null;
   session: typeof auth.$Infer.Session.session | null;
 };

@@ -9,9 +9,13 @@ import {
   requireAuth,
   type AppVariables,
 } from "./middleware/session";
+import { requestLogger } from "./middleware/request-log";
+import { onError } from "./middleware/error";
 
 const app = new Hono<{ Variables: AppVariables }>();
 
+app.onError(onError);
+app.use("*", requestLogger);
 app.use("*", sessionMiddleware);
 
 // Better Auth owns everything under /api/auth (sign-up, sign-in, sessions, etc.).
