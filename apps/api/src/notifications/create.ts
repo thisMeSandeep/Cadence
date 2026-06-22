@@ -1,4 +1,5 @@
 import { insertNotifications } from "../db/notifications";
+import { publishNotifications } from "../realtime/publish";
 import { recipientsFor, dataFor, typeOf, type NotifyEvent } from "./policy";
 
 // The one place notifications are created. Call sites name an event; this resolves recipients
@@ -9,7 +10,9 @@ export async function notify(event: NotifyEvent) {
 
   const type = typeOf(event);
   const data = dataFor(event);
-  return insertNotifications(recipients.map((userId) => ({ userId, type, data })));
+  const rows = await insertNotifications(recipients.map((userId) => ({ userId, type, data })));
+  await publishNotifications(rows); // live push; best-effort, never throws
+  return rows;
 }
 
 export type { NotifyEvent };

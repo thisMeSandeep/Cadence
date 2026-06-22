@@ -2,6 +2,7 @@ import { and, eq, getTableColumns } from "drizzle-orm";
 import { projects, projectMembers } from "@cadence/db";
 import type { ProjectRole } from "@cadence/types";
 import { db } from "./client";
+import { listWorkspaceAdminIds } from "./workspaces";
 
 // Create a project and make the creator its lead, in one transaction.
 export async function createProject(input: {
@@ -53,6 +54,18 @@ export async function listProjectMemberIds(projectId: string) {
     .from(projectMembers)
     .where(eq(projectMembers.projectId, projectId));
   return rows.map((r) => r.userId);
+}
+
+// Everyone who can *see* a project, per D1: its explicit members plus the workspace's admins.
+// Used to scope live board events to exactly the people allowed to view the project.
+export async function listProjectAudience(projectId: string): Promise<string[]> {
+  const project = await getProject(projectId);
+  if (!project) return [];
+  const [members, admins] = await Promise.all([
+    listProjectMemberIds(projectId),
+    listWorkspaceAdminIds(project.workspaceId),
+  ]);
+  return [...new Set([...members, ...admins])];
 }
 
 // All projects in a workspace (used for workspace admins).

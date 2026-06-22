@@ -56,6 +56,15 @@ export async function getWorkspaceMembership(workspaceId: string, userId: string
   return membership;
 }
 
+// The user ids of a workspace's admins (used to resolve who can see a project, per D1).
+export async function listWorkspaceAdminIds(workspaceId: string) {
+  const rows = await db
+    .select({ userId: workspaceMembers.userId })
+    .from(workspaceMembers)
+    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.role, "admin")));
+  return rows.map((r) => r.userId);
+}
+
 export async function updateWorkspace(
   id: string,
   patch: { name?: string; slug?: string },
