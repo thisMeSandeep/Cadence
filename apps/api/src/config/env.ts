@@ -24,6 +24,11 @@ const envSchema = z.object({
   CLOUDINARY_FOLDER: z.string().default("cadence"),
   // How often to send an SSE keep-alive ping, in ms. Below typical proxy idle timeouts (~30–60s).
   SSE_KEEPALIVE_MS: z.coerce.number().default(25_000),
+  // AI is optional: without a key, AI endpoints return 503 and the rest of the app is unaffected.
+  // The key never reaches the client — all generation runs server-side in apps/api.
+  GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
+  // The Gemini model AI features use. Overridable so self-hosters can pick cost/quality.
+  GOOGLE_AI_MODEL: z.string().default("gemini-2.5-flash"),
 });
 
 const parsed = envSchema.safeParse(process.env);

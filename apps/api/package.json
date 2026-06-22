@@ -10,10 +10,12 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@ai-sdk/google": "^3.0.83",
     "@cadence/db": "workspace:*",
     "@cadence/logger": "workspace:*",
     "@cadence/types": "workspace:*",
     "@hono/zod-validator": "^0.8.0",
+    "ai": "^6.0.208",
     "better-auth": "^1.6.20",
     "cloudinary": "^2.10.0",
     "drizzle-orm": "^0.38.3",
