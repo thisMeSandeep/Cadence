@@ -1,6 +1,8 @@
 {
   "extends": "@cadence/typescript-config/base.json",
   "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "types": ["bun"],
     "noEmit": true
   },

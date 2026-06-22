@@ -1,12 +1,11 @@
 import { Hono } from "hono";
+import { env } from "./config/env";
 
 const app = new Hono();
 
 app.get("/health", (c) => c.json({ status: "ok" }));
 
-const port = Number(process.env.PORT) || 3000;
-
 export default {
-  port,
+  port: env.PORT,
   fetch: app.fetch,
 };
