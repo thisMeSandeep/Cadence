@@ -16,6 +16,7 @@ import { invitationRoutes, acceptInvitationRoutes } from "./routes/invitations";
 import { workspaceProjectRoutes, projectRoutes } from "./routes/projects";
 import { sprintRoutes } from "./routes/sprints";
 import { taskRoutes } from "./routes/tasks";
+import { subTaskRoutes } from "./routes/subtasks";
 
 const app = new Hono<{ Variables: AppVariables }>();
 
@@ -48,6 +49,7 @@ app.route("/invitations", acceptInvitationRoutes);
 app.route("/projects", projectRoutes);
 app.route("/projects/:projectId/sprints", sprintRoutes);
 app.route("/projects/:projectId/tasks", taskRoutes);
+app.route("/projects/:projectId/tasks/:taskId/subtasks", subTaskRoutes);
 
 logger.info({ port: env.PORT }, "API server starting");
 
