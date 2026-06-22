@@ -8,6 +8,12 @@ const envSchema = z.object({
   DATABASE_URL: z.url(),
   BETTER_AUTH_SECRET: z.string().min(1),
   BETTER_AUTH_URL: z.url(),
+  // Email is optional: without a Resend key, invites still work — the link is returned
+  // in the API response and emails are logged instead of sent.
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().default("Cadence <onboarding@resend.dev>"),
+  // Base URL of the web app, used to build invite links.
+  WEB_URL: z.url().default("http://localhost:5173"),
 });
 
 const parsed = envSchema.safeParse(process.env);

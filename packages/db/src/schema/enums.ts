@@ -6,6 +6,7 @@ import {
   WORKSPACE_ROLES,
   PROJECT_ROLES,
   RELATION_TYPES,
+  INVITATION_STATUSES,
 } from "@cadence/types";
 
 // Postgres enum types, built from the canonical values in @cadence/types so the DB and
@@ -16,3 +17,4 @@ export const taskSizeEnum = pgEnum("task_size", TASK_SIZES);
 export const workspaceRoleEnum = pgEnum("workspace_role", WORKSPACE_ROLES);
 export const projectRoleEnum = pgEnum("project_role", PROJECT_ROLES);
 export const relationTypeEnum = pgEnum("relation_type", RELATION_TYPES);
+export const invitationStatusEnum = pgEnum("invitation_status", INVITATION_STATUSES);

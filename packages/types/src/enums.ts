@@ -8,6 +8,7 @@ export const TASK_SIZES = ["S", "M", "L", "XL"] as const;
 export const WORKSPACE_ROLES = ["admin", "member"] as const;
 export const PROJECT_ROLES = ["lead", "developer", "viewer"] as const;
 export const RELATION_TYPES = ["blocks", "relates_to", "duplicates"] as const;
+export const INVITATION_STATUSES = ["pending", "accepted", "revoked"] as const;
 
 export const taskStatusSchema = z.enum(TASK_STATUSES);
 export const prioritySchema = z.enum(PRIORITIES);
@@ -15,6 +16,7 @@ export const taskSizeSchema = z.enum(TASK_SIZES);
 export const workspaceRoleSchema = z.enum(WORKSPACE_ROLES);
 export const projectRoleSchema = z.enum(PROJECT_ROLES);
 export const relationTypeSchema = z.enum(RELATION_TYPES);
+export const invitationStatusSchema = z.enum(INVITATION_STATUSES);
 
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 export type Priority = z.infer<typeof prioritySchema>;
@@ -22,3 +24,4 @@ export type TaskSize = z.infer<typeof taskSizeSchema>;
 export type WorkspaceRole = z.infer<typeof workspaceRoleSchema>;
 export type ProjectRole = z.infer<typeof projectRoleSchema>;
 export type RelationType = z.infer<typeof relationTypeSchema>;
+export type InvitationStatus = z.infer<typeof invitationStatusSchema>;

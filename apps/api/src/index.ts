@@ -12,6 +12,7 @@ import {
 import { requestLogger } from "./middleware/request-log";
 import { onError } from "./middleware/error";
 import { workspaceRoutes } from "./routes/workspaces";
+import { invitationRoutes, acceptInvitationRoutes } from "./routes/invitations";
 
 const app = new Hono<{ Variables: AppVariables }>();
 
@@ -38,6 +39,8 @@ app.get("/health/db", async (c) => {
 app.get("/me", requireAuth, (c) => c.json({ user: c.get("user") }));
 
 app.route("/workspaces", workspaceRoutes);
+app.route("/workspaces/:workspaceId/invitations", invitationRoutes);
+app.route("/invitations", acceptInvitationRoutes);
 
 logger.info({ port: env.PORT }, "API server starting");
 
