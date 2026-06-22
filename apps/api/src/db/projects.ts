@@ -46,6 +46,15 @@ export async function getProjectMembership(projectId: string, userId: string) {
   return membership;
 }
 
+// The user ids of a project's members (used to resolve @mentions).
+export async function listProjectMemberIds(projectId: string) {
+  const rows = await db
+    .select({ userId: projectMembers.userId })
+    .from(projectMembers)
+    .where(eq(projectMembers.projectId, projectId));
+  return rows.map((r) => r.userId);
+}
+
 // All projects in a workspace (used for workspace admins).
 export function listAllProjectsInWorkspace(workspaceId: string) {
   return db.select().from(projects).where(eq(projects.workspaceId, workspaceId));

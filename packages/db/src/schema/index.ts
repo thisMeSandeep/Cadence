@@ -9,3 +9,4 @@ export * from "./sprints";
 export * from "./tasks";
 export * from "./relations";
 export * from "./activity";
+export * from "./comments";

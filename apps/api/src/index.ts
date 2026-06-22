@@ -18,6 +18,7 @@ import { sprintRoutes } from "./routes/sprints";
 import { taskRoutes } from "./routes/tasks";
 import { subTaskRoutes } from "./routes/subtasks";
 import { relationRoutes } from "./routes/relations";
+import { commentRoutes } from "./routes/comments";
 
 const app = new Hono<{ Variables: AppVariables }>();
 
@@ -52,6 +53,7 @@ app.route("/projects/:projectId/sprints", sprintRoutes);
 app.route("/projects/:projectId/tasks", taskRoutes);
 app.route("/projects/:projectId/tasks/:taskId/subtasks", subTaskRoutes);
 app.route("/projects/:projectId/tasks/:taskId/relations", relationRoutes);
+app.route("/projects/:projectId/tasks/:taskId/comments", commentRoutes);
 
 logger.info({ port: env.PORT }, "API server starting");
 
