@@ -71,6 +71,13 @@
       "when": 1782141406737,
       "tag": "0009_large_magik",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1782142311482,
+      "tag": "0010_lush_tyrannus",
+      "breakpoints": true
     }
   ]
 }

@@ -10,3 +10,4 @@ export * from "./effort";
 export * from "./relation";
 export * from "./comment";
 export * from "./attachment";
+export * from "./notification";
