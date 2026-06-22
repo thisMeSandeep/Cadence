@@ -11,3 +11,4 @@ export * from "./relation";
 export * from "./comment";
 export * from "./attachment";
 export * from "./notification";
+export * from "./ai";
