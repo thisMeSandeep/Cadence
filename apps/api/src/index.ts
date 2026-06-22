@@ -20,6 +20,8 @@ import { subTaskRoutes } from "./routes/subtasks";
 import { relationRoutes } from "./routes/relations";
 import { commentRoutes } from "./routes/comments";
 import { attachmentRoutes } from "./routes/attachments";
+import { notificationRoutes } from "./routes/notifications";
+import { startDueDateSweeps } from "./notifications/schedule";
 
 const app = new Hono<{ Variables: AppVariables }>();
 
@@ -56,6 +58,10 @@ app.route("/projects/:projectId/tasks/:taskId/subtasks", subTaskRoutes);
 app.route("/projects/:projectId/tasks/:taskId/relations", relationRoutes);
 app.route("/projects/:projectId/tasks/:taskId/comments", commentRoutes);
 app.route("/projects/:projectId/tasks/:taskId/attachments", attachmentRoutes);
+app.route("/notifications", notificationRoutes);
+
+// Background: notify assignees about due-soon and overdue tasks.
+startDueDateSweeps();
 
 logger.info({ port: env.PORT }, "API server starting");
 

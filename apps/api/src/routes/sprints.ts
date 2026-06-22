@@ -8,6 +8,8 @@ import {
   deleteSprintInProject,
 } from "../db/sprints";
 import { listSprintTasks } from "../db/tasks";
+import { listProjectMemberIds } from "../db/projects";
+import { notify } from "../notifications/create";
 import {
   getSprintProgress,
   getSprintCapacity,
@@ -15,6 +17,7 @@ import {
 } from "../db/insights";
 import { validate } from "../lib/validate";
 import { HttpError } from "../lib/http-error";
+import { getUser } from "../middleware/session";
 import {
   requireProjectAccess,
   requireProjectManage,
@@ -81,12 +84,25 @@ sprintRoutes.patch(
   requireProjectManage,
   validate("json", updateSprintSchema),
   async (c) => {
-    const sprint = await updateSprintInProject(
-      getProjectFromContext(c).id,
-      c.req.param("sprintId"),
-      c.req.valid("json"),
-    );
+    const project = getProjectFromContext(c);
+    const sprintId = c.req.param("sprintId");
+    const before = await getSprintInProject(project.id, sprintId);
+    if (!before) throw new HttpError(404, "Sprint not found");
+
+    const sprint = await updateSprintInProject(project.id, sprintId, c.req.valid("json"));
     if (!sprint) throw new HttpError(404, "Sprint not found");
+
+    // Notify the whole project when a sprint is started (transitions into "active").
+    if (before.status !== "active" && sprint.status === "active") {
+      const memberIds = await listProjectMemberIds(project.id);
+      await notify({
+        type: "sprint_started",
+        actorId: getUser(c).id,
+        projectId: project.id,
+        sprintId: sprint.id,
+        memberIds,
+      });
+    }
     return c.json(sprint);
   },
 );

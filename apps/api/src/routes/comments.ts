@@ -9,6 +9,7 @@ import {
   deleteComment,
 } from "../db/comments";
 import { listProjectMemberIds } from "../db/projects";
+import { notify } from "../notifications/create";
 import { parseMentions } from "../lib/mentions";
 import { validate } from "../lib/validate";
 import { HttpError } from "../lib/http-error";
@@ -70,8 +71,30 @@ commentRoutes.post(
       throw new HttpError(400, "Parent comment is not on this task");
     }
 
-    const comment = await addComment({ taskId: task.id, authorId: getUser(c).id, body, parentId });
+    const actorId = getUser(c).id;
+    const comment = await addComment({ taskId: task.id, authorId: actorId, body, parentId });
     const memberIds = new Set(await listProjectMemberIds(project.id));
+
+    await notify({
+      type: "comment_added",
+      actorId,
+      projectId: project.id,
+      taskId: task.id,
+      commentId: comment.id,
+      assigneeId: task.assigneeId,
+      reporterId: task.reporterId,
+    });
+    const mentioned = parseMentions(comment.body).filter((id) => memberIds.has(id));
+    if (mentioned.length > 0) {
+      await notify({
+        type: "mention",
+        actorId,
+        projectId: project.id,
+        taskId: task.id,
+        commentId: comment.id,
+        mentionedUserIds: mentioned,
+      });
+    }
     return c.json(withMentions(comment, memberIds), 201);
   },
 );

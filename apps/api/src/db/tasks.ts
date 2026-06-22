@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, ne, gte, lte, lt, isNull, isNotNull } from "drizzle-orm";
 import { tasks } from "@cadence/db";
 import type { CreateTaskInput, UpdateTaskInput, TaskFilter } from "@cadence/types";
 import { db } from "./client";
@@ -75,6 +75,32 @@ export async function setTaskSprint(
     .where(and(eq(tasks.id, taskId), eq(tasks.projectId, projectId)))
     .returning();
   return task;
+}
+
+// Assigned, unfinished tasks due between today and `through` (inclusive) — the due-soon sweep.
+// Dates are 'YYYY-MM-DD' strings, matching the date column.
+export function listTasksDueBetween(today: string, through: string) {
+  return db
+    .select()
+    .from(tasks)
+    .where(
+      and(
+        isNotNull(tasks.assigneeId),
+        ne(tasks.status, "done"),
+        gte(tasks.dueDate, today),
+        lte(tasks.dueDate, through),
+      ),
+    );
+}
+
+// Assigned, unfinished tasks whose due date has already passed — the overdue sweep.
+export function listOverdueTasks(today: string) {
+  return db
+    .select()
+    .from(tasks)
+    .where(
+      and(isNotNull(tasks.assigneeId), ne(tasks.status, "done"), lt(tasks.dueDate, today)),
+    );
 }
 
 export async function deleteTaskInProject(projectId: string, taskId: string) {

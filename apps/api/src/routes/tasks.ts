@@ -17,6 +17,7 @@ import {
 import { getSprintInProject } from "../db/sprints";
 import { getProjectMembership } from "../db/projects";
 import { recordActivity, recordTaskChanges, listActivity } from "../db/activity";
+import { notify } from "../notifications/create";
 import { validate } from "../lib/validate";
 import { HttpError } from "../lib/http-error";
 import { getUser } from "../middleware/session";
@@ -50,6 +51,15 @@ taskRoutes.post("/", requireProjectWrite, validate("json", createTaskSchema), as
   await assertRefs(project.id, input);
   const task = await createTask(project.id, getUser(c).id, input);
   await recordActivity(task.id, getUser(c).id, "created");
+  if (task.assigneeId) {
+    await notify({
+      type: "task_assigned",
+      actorId: getUser(c).id,
+      projectId: project.id,
+      taskId: task.id,
+      assigneeId: task.assigneeId,
+    });
+  }
   return c.json(task, 201);
 });
 
@@ -107,6 +117,32 @@ taskRoutes.patch(
     const after = await updateTaskInProject(project.id, taskId, patch);
     if (!after) throw new HttpError(404, "Task not found");
     await recordTaskChanges(getUser(c).id, before, after);
+
+    const actorId = getUser(c).id;
+    if (after.assigneeId && after.assigneeId !== before.assigneeId) {
+      await notify({ type: "task_assigned", actorId, projectId: project.id, taskId: after.id, assigneeId: after.assigneeId });
+    }
+    if (after.status !== before.status) {
+      await notify({
+        type: "task_status_changed",
+        actorId,
+        projectId: project.id,
+        taskId: after.id,
+        status: after.status,
+        assigneeId: after.assigneeId,
+        reporterId: after.reporterId,
+      });
+    }
+    if (after.isBlocked && !before.isBlocked) {
+      await notify({
+        type: "task_blocked",
+        actorId,
+        projectId: project.id,
+        taskId: after.id,
+        assigneeId: after.assigneeId,
+        reporterId: after.reporterId,
+      });
+    }
     return c.json(after);
   },
 );

@@ -8,6 +8,8 @@ import {
   acceptInvitation,
 } from "../db/invitations";
 import { getWorkspace } from "../db/workspaces";
+import { getUserByEmail } from "../db/users";
+import { notify } from "../notifications/create";
 import { sendInvitationEmail } from "../lib/email";
 import { validate } from "../lib/validate";
 import { HttpError } from "../lib/http-error";
@@ -39,6 +41,16 @@ invitationRoutes.post(
       workspaceName: workspace?.name ?? "a workspace",
       token: invitation.token,
     });
+    // If the invitee already has an account, give them an in-app notification too.
+    const existing = await getUserByEmail(email);
+    if (existing) {
+      await notify({
+        type: "invitation",
+        workspaceId: id,
+        invitationId: invitation.id,
+        recipientUserId: existing.id,
+      });
+    }
     return c.json(invitation, 201);
   },
 );
