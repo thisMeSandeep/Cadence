@@ -3,8 +3,19 @@ import { sql } from "drizzle-orm";
 import { logger } from "@cadence/logger";
 import { env } from "./config/env";
 import { db } from "./db/client";
+import { auth } from "./lib/auth";
+import {
+  sessionMiddleware,
+  requireAuth,
+  type AppVariables,
+} from "./middleware/session";
 
-const app = new Hono();
+const app = new Hono<{ Variables: AppVariables }>();
+
+app.use("*", sessionMiddleware);
+
+// Better Auth owns everything under /api/auth (sign-up, sign-in, sessions, etc.).
+app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 app.get("/health", (c) => c.json({ status: "ok" }));
 
@@ -17,6 +28,9 @@ app.get("/health/db", async (c) => {
     return c.json({ status: "error", db: "down" }, 503);
   }
 });
+
+// A guarded route, used to confirm auth works. Real protected routes follow this pattern.
+app.get("/me", requireAuth, (c) => c.json({ user: c.get("user") }));
 
 logger.info({ port: env.PORT }, "API server starting");
 
