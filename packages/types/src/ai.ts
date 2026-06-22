@@ -21,6 +21,21 @@ export const expandDescriptionSchema = z.object({
   description: z.string().min(1).max(10000),
 });
 
+// Sprint planner: a sprint goal in (backlog + capacity come from the project, server-side).
+export const sprintPlanSchema = z.object({
+  goal: z.string().min(1).max(1000),
+});
+
+// What the planner returns: which backlog tasks to pull in, and why. taskIds are plain strings
+// from the model and are validated against the real backlog server-side.
+export const sprintPlanSuggestionSchema = z.object({
+  taskIds: z.array(z.string()),
+  reasoning: z.string().min(1),
+});
+
+export type SprintPlanInput = z.infer<typeof sprintPlanSchema>;
+export type SprintPlanSuggestion = z.infer<typeof sprintPlanSuggestionSchema>;
+
 export type TaskIdeaInput = z.infer<typeof taskIdeaSchema>;
 export type TaskSuggestion = z.infer<typeof taskSuggestionSchema>;
 export type ExpandDescriptionInput = z.infer<typeof expandDescriptionSchema>;

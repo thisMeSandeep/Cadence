@@ -1,9 +1,14 @@
 import { Hono } from "hono";
-import { taskIdeaSchema, expandDescriptionSchema } from "@cadence/types";
+import { taskIdeaSchema, expandDescriptionSchema, sprintPlanSchema } from "@cadence/types";
 import { isAIConfigured } from "../ai/client";
 import { writeTask, expandDescription } from "../ai/task-writer";
+import { planSprint } from "../ai/sprint-planner";
+import { listBacklog } from "../db/tasks";
+import { getSprintCapacity } from "../db/insights";
 import { validate } from "../lib/validate";
+import { HttpError } from "../lib/http-error";
 import { requireAuth } from "../middleware/session";
+import { requireProjectAccess, getProjectFromContext } from "../middleware/authorize";
 import type { AppVariables } from "../middleware/session";
 
 // Mounted at /ai — every AI endpoint is authenticated. Responses are suggestions: nothing is
@@ -26,3 +31,18 @@ aiRoutes.post("/expand-description", validate("json", expandDescriptionSchema), 
   const description = await expandDescription(c.req.valid("json"));
   return c.json({ description });
 });
+
+// Suggest backlog tasks to pull into a sprint, given a goal — mindful of the sprint's remaining
+// capacity. Project-scoped (reads the real backlog); the user confirms, nothing is assigned.
+aiRoutes.post(
+  "/projects/:projectId/sprints/:sprintId/plan",
+  requireProjectAccess,
+  validate("json", sprintPlanSchema),
+  async (c) => {
+    const project = getProjectFromContext(c);
+    const capacity = await getSprintCapacity(project.id, c.req.param("sprintId"));
+    if (!capacity) throw new HttpError(404, "Sprint not found");
+    const backlog = await listBacklog(project.id);
+    return c.json(await planSprint({ goal: c.req.valid("json").goal, backlog, capacity }));
+  },
+);
