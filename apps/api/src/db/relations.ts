@@ -1,7 +1,20 @@
 import { and, eq, or } from "drizzle-orm";
-import { taskRelations } from "@cadence/db";
+import { taskRelations, tasks } from "@cadence/db";
 import type { RelationType } from "@cadence/types";
 import { db } from "./client";
+
+// All directed relations among a project's tasks (used by the risk spotter to find conflicts).
+export function listProjectRelations(projectId: string) {
+  return db
+    .select({
+      sourceTaskId: taskRelations.sourceTaskId,
+      targetTaskId: taskRelations.targetTaskId,
+      type: taskRelations.type,
+    })
+    .from(taskRelations)
+    .innerJoin(tasks, eq(taskRelations.sourceTaskId, tasks.id))
+    .where(eq(tasks.projectId, projectId));
+}
 
 // Insert a directed relation. Returns undefined if the same one already exists.
 export async function createRelation(

@@ -3,7 +3,11 @@ import { taskIdeaSchema, expandDescriptionSchema, sprintPlanSchema } from "@cade
 import { isAIConfigured } from "../ai/client";
 import { writeTask, expandDescription } from "../ai/task-writer";
 import { planSprint } from "../ai/sprint-planner";
-import { listBacklog } from "../db/tasks";
+import { standupDigest, sprintSummary } from "../ai/digests";
+import { computeRisks, computeConflicts, explainRisks } from "../ai/risk";
+import { listBacklog, listSprintTasks, listTasks } from "../db/tasks";
+import { listProjectRelations } from "../db/relations";
+import { getSprintInProject } from "../db/sprints";
 import { getSprintCapacity } from "../db/insights";
 import { validate } from "../lib/validate";
 import { HttpError } from "../lib/http-error";
@@ -46,3 +50,44 @@ aiRoutes.post(
     return c.json(await planSprint({ goal: c.req.valid("json").goal, backlog, capacity }));
   },
 );
+
+// Paste-ready standup digest of the current sprint state (in progress / blocked / shipped).
+aiRoutes.post(
+  "/projects/:projectId/sprints/:sprintId/standup",
+  requireProjectAccess,
+  async (c) => {
+    const project = getProjectFromContext(c);
+    const sprint = await getSprintInProject(project.id, c.req.param("sprintId"));
+    if (!sprint) throw new HttpError(404, "Sprint not found");
+    const tasks = await listSprintTasks(project.id, sprint.id);
+    return c.json({ digest: await standupDigest({ sprint, tasks }) });
+  },
+);
+
+// Recap of a sprint: what was delivered, what slipped, and notable themes.
+aiRoutes.post(
+  "/projects/:projectId/sprints/:sprintId/summary",
+  requireProjectAccess,
+  async (c) => {
+    const project = getProjectFromContext(c);
+    const sprint = await getSprintInProject(project.id, c.req.param("sprintId"));
+    if (!sprint) throw new HttpError(404, "Sprint not found");
+    const tasks = await listSprintTasks(project.id, sprint.id);
+    return c.json({ summary: await sprintSummary({ sprint, tasks }) });
+  },
+);
+
+// Flag at-risk tasks (overdue, unassigned, blocked, stuck) and dependency conflicts. The flags are
+// computed deterministically; the AI summary is added on top when AI is configured (null if not),
+// so the spotter is useful even without a key.
+aiRoutes.post("/projects/:projectId/risks", requireProjectAccess, async (c) => {
+  const project = getProjectFromContext(c);
+  const [tasks, relations] = await Promise.all([
+    listTasks(project.id, {}),
+    listProjectRelations(project.id),
+  ]);
+  const risks = computeRisks(tasks, new Date());
+  const conflicts = computeConflicts(tasks, relations);
+  const summary = isAIConfigured() ? await explainRisks(risks, conflicts) : null;
+  return c.json({ risks, conflicts, summary });
+});
