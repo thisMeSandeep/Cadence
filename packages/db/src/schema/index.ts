@@ -7,3 +7,4 @@ export * from "./invitations";
 export * from "./projects";
 export * from "./sprints";
 export * from "./tasks";
+export * from "./relations";

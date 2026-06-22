@@ -4,6 +4,7 @@ import type { Project } from "@cadence/db";
 import type { ProjectRole } from "@cadence/types";
 import { getWorkspaceMembership } from "../db/workspaces";
 import { getProject, getProjectMembership } from "../db/projects";
+import { getTaskInProject } from "../db/tasks";
 import { HttpError } from "../lib/http-error";
 import { getUser } from "./session";
 import type { AppVariables } from "./session";
@@ -97,4 +98,14 @@ export function getProjectFromContext(c: Context<{ Variables: AppVariables }>): 
   const project = c.get("project");
   if (!project) throw new HttpError(500, "Project not loaded");
   return project;
+}
+
+// Loads the :taskId task and confirms it belongs to the accessed project. Use after a
+// project access/write middleware.
+export async function requireTaskInProject(c: Context<{ Variables: AppVariables }>) {
+  const taskId = c.req.param("taskId");
+  if (!taskId) throw new HttpError(400, "Missing task id");
+  const task = await getTaskInProject(getProjectFromContext(c).id, taskId);
+  if (!task) throw new HttpError(404, "Task not found");
+  return task;
 }

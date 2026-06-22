@@ -7,3 +7,4 @@ export * from "./sprint";
 export * from "./task";
 export * from "./subtask";
 export * from "./effort";
+export * from "./relation";
