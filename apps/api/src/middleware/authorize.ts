@@ -66,6 +66,19 @@ export const requireProjectAccess = createMiddleware<{ Variables: AppVariables }
   },
 );
 
+// Requires write access: project lead or developer (or workspace admin). Viewers are read-only.
+export const requireProjectWrite = createMiddleware<{ Variables: AppVariables }>(
+  async (c, next) => {
+    const user = getUser(c);
+    const access = await loadProjectAccess(projectId(c), user.id);
+    if (!access) throw new HttpError(404, "Project not found");
+    if (!access.role || access.role === "viewer") throw new HttpError(403, "Forbidden");
+    c.set("project", access.project);
+    c.set("projectRole", access.role);
+    await next();
+  },
+);
+
 // Requires the user to manage the project: project lead or workspace admin.
 export const requireProjectManage = createMiddleware<{ Variables: AppVariables }>(
   async (c, next) => {

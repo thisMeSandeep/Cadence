@@ -4,3 +4,4 @@ export * from "./workspace";
 export * from "./invitation";
 export * from "./project";
 export * from "./sprint";
+export * from "./task";
