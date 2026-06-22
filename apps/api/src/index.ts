@@ -14,6 +14,7 @@ import { onError } from "./middleware/error";
 import { workspaceRoutes } from "./routes/workspaces";
 import { invitationRoutes, acceptInvitationRoutes } from "./routes/invitations";
 import { workspaceProjectRoutes, projectRoutes } from "./routes/projects";
+import { sprintRoutes } from "./routes/sprints";
 
 const app = new Hono<{ Variables: AppVariables }>();
 
@@ -44,6 +45,7 @@ app.route("/workspaces/:workspaceId/invitations", invitationRoutes);
 app.route("/workspaces/:workspaceId/projects", workspaceProjectRoutes);
 app.route("/invitations", acceptInvitationRoutes);
 app.route("/projects", projectRoutes);
+app.route("/projects/:projectId/sprints", sprintRoutes);
 
 logger.info({ port: env.PORT }, "API server starting");
 

@@ -1,0 +1,61 @@
+import { Hono } from "hono";
+import { createSprintSchema, updateSprintSchema } from "@cadence/types";
+import {
+  createSprint,
+  listSprints,
+  getSprintInProject,
+  updateSprintInProject,
+  deleteSprintInProject,
+} from "../db/sprints";
+import { validate } from "../lib/validate";
+import { HttpError } from "../lib/http-error";
+import {
+  requireProjectAccess,
+  requireProjectManage,
+  getProjectFromContext,
+} from "../middleware/authorize";
+import type { AppVariables } from "../middleware/session";
+
+// Mounted at /projects/:projectId/sprints. Reads need project access; writes need lead/admin.
+export const sprintRoutes = new Hono<{ Variables: AppVariables }>();
+
+sprintRoutes.post(
+  "/",
+  requireProjectManage,
+  validate("json", createSprintSchema),
+  async (c) => {
+    const project = getProjectFromContext(c);
+    return c.json(await createSprint(project.id, c.req.valid("json")), 201);
+  },
+);
+
+sprintRoutes.get("/", requireProjectAccess, async (c) => {
+  return c.json(await listSprints(getProjectFromContext(c).id));
+});
+
+sprintRoutes.get("/:sprintId", requireProjectAccess, async (c) => {
+  const sprint = await getSprintInProject(getProjectFromContext(c).id, c.req.param("sprintId"));
+  if (!sprint) throw new HttpError(404, "Sprint not found");
+  return c.json(sprint);
+});
+
+sprintRoutes.patch(
+  "/:sprintId",
+  requireProjectManage,
+  validate("json", updateSprintSchema),
+  async (c) => {
+    const sprint = await updateSprintInProject(
+      getProjectFromContext(c).id,
+      c.req.param("sprintId"),
+      c.req.valid("json"),
+    );
+    if (!sprint) throw new HttpError(404, "Sprint not found");
+    return c.json(sprint);
+  },
+);
+
+sprintRoutes.delete("/:sprintId", requireProjectManage, async (c) => {
+  const deleted = await deleteSprintInProject(getProjectFromContext(c).id, c.req.param("sprintId"));
+  if (!deleted) throw new HttpError(404, "Sprint not found");
+  return c.body(null, 204);
+});

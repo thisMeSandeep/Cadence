@@ -29,6 +29,13 @@
       "when": 1782126051083,
       "tag": "0003_simple_synch",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1782126759414,
+      "tag": "0004_magenta_starhawk",
+      "breakpoints": true
     }
   ]
 }
