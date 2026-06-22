@@ -16,12 +16,14 @@ import {
 } from "../db/tasks";
 import { getSprintInProject } from "../db/sprints";
 import { getProjectMembership } from "../db/projects";
+import { recordActivity, recordTaskChanges, listActivity } from "../db/activity";
 import { validate } from "../lib/validate";
 import { HttpError } from "../lib/http-error";
 import { getUser } from "../middleware/session";
 import {
   requireProjectAccess,
   requireProjectWrite,
+  requireTaskInProject,
   getProjectFromContext,
 } from "../middleware/authorize";
 import type { AppVariables } from "../middleware/session";
@@ -47,6 +49,7 @@ taskRoutes.post("/", requireProjectWrite, validate("json", createTaskSchema), as
   const input = c.req.valid("json");
   await assertRefs(project.id, input);
   const task = await createTask(project.id, getUser(c).id, input);
+  await recordActivity(task.id, getUser(c).id, "created");
   return c.json(task, 201);
 });
 
@@ -67,10 +70,14 @@ taskRoutes.put(
   async (c) => {
     const project = getProjectFromContext(c);
     const taskId = c.req.param("taskId");
-    if (!(await getTaskInProject(project.id, taskId))) throw new HttpError(404, "Task not found");
+    const before = await getTaskInProject(project.id, taskId);
+    if (!before) throw new HttpError(404, "Task not found");
     const { sprintId } = c.req.valid("json");
     await assertRefs(project.id, { sprintId });
-    return c.json(await setTaskSprint(project.id, taskId, sprintId));
+    const after = await setTaskSprint(project.id, taskId, sprintId);
+    if (!after) throw new HttpError(404, "Task not found");
+    await recordTaskChanges(getUser(c).id, before, after);
+    return c.json(after);
   },
 );
 
@@ -80,17 +87,27 @@ taskRoutes.get("/:taskId", requireProjectAccess, async (c) => {
   return c.json(task);
 });
 
+// The task's activity feed (newest first).
+taskRoutes.get("/:taskId/activity", requireProjectAccess, async (c) => {
+  const task = await requireTaskInProject(c);
+  return c.json(await listActivity(task.id));
+});
+
 taskRoutes.patch(
   "/:taskId",
   requireProjectWrite,
   validate("json", updateTaskSchema),
   async (c) => {
     const project = getProjectFromContext(c);
+    const taskId = c.req.param("taskId");
+    const before = await getTaskInProject(project.id, taskId);
+    if (!before) throw new HttpError(404, "Task not found");
     const patch = c.req.valid("json");
     await assertRefs(project.id, patch);
-    const task = await updateTaskInProject(project.id, c.req.param("taskId"), patch);
-    if (!task) throw new HttpError(404, "Task not found");
-    return c.json(task);
+    const after = await updateTaskInProject(project.id, taskId, patch);
+    if (!after) throw new HttpError(404, "Task not found");
+    await recordTaskChanges(getUser(c).id, before, after);
+    return c.json(after);
   },
 );
 
