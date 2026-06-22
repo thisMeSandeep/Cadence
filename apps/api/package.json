@@ -9,6 +9,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@cadence/logger": "workspace:*",
     "hono": "^4.6.14",
     "zod": "^4.4.3"
   },
