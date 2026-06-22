@@ -6,11 +6,15 @@
   "scripts": {
     "dev": "bun run --hot src/index.ts",
     "start": "bun run src/index.ts",
+    "db:migrate": "bun run src/db/migrate.ts",
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@cadence/db": "workspace:*",
     "@cadence/logger": "workspace:*",
+    "drizzle-orm": "^0.38.3",
     "hono": "^4.6.14",
+    "postgres": "^3.4.5",
     "zod": "^4.4.3"
   },
   "devDependencies": {
