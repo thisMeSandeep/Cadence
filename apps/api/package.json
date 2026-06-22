@@ -12,6 +12,7 @@
   "dependencies": {
     "@cadence/db": "workspace:*",
     "@cadence/logger": "workspace:*",
+    "@cadence/types": "workspace:*",
     "drizzle-orm": "^0.38.3",
     "hono": "^4.6.14",
     "postgres": "^3.4.5",
