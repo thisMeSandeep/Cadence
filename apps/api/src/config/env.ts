@@ -14,6 +14,14 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().default("Cadence <onboarding@resend.dev>"),
   // Base URL of the web app, used to build invite links.
   WEB_URL: z.url().default("http://localhost:5173"),
+  // File storage is optional: without Cloudinary credentials, attachments are still recorded
+  // but the file isn't uploaded — the url is a stub and a warning is logged. Set all three to
+  // enable real uploads. Self-hosters can swap apps/api/src/lib/storage.ts for another provider.
+  CLOUDINARY_CLOUD_NAME: z.string().optional(),
+  CLOUDINARY_API_KEY: z.string().optional(),
+  CLOUDINARY_API_SECRET: z.string().optional(),
+  // Base folder under which all attachments are organized in Cloudinary.
+  CLOUDINARY_FOLDER: z.string().default("cadence"),
 });
 
 const parsed = envSchema.safeParse(process.env);

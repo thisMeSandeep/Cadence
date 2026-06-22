@@ -9,3 +9,4 @@ export * from "./subtask";
 export * from "./effort";
 export * from "./relation";
 export * from "./comment";
+export * from "./attachment";
