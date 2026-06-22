@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { tasks } from "@cadence/db";
 import type { CreateTaskInput, UpdateTaskInput, TaskFilter } from "@cadence/types";
 import { db } from "./client";
@@ -43,6 +43,35 @@ export async function updateTaskInProject(
   const [task] = await db
     .update(tasks)
     .set(patch)
+    .where(and(eq(tasks.id, taskId), eq(tasks.projectId, projectId)))
+    .returning();
+  return task;
+}
+
+// Tasks not committed to any sprint (the backlog).
+export function listBacklog(projectId: string) {
+  return db
+    .select()
+    .from(tasks)
+    .where(and(eq(tasks.projectId, projectId), isNull(tasks.sprintId)));
+}
+
+export function listSprintTasks(projectId: string, sprintId: string) {
+  return db
+    .select()
+    .from(tasks)
+    .where(and(eq(tasks.projectId, projectId), eq(tasks.sprintId, sprintId)));
+}
+
+// Move a task into a sprint, or back to the backlog with null.
+export async function setTaskSprint(
+  projectId: string,
+  taskId: string,
+  sprintId: string | null,
+) {
+  const [task] = await db
+    .update(tasks)
+    .set({ sprintId })
     .where(and(eq(tasks.id, taskId), eq(tasks.projectId, projectId)))
     .returning();
   return task;

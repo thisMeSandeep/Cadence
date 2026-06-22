@@ -1,10 +1,17 @@
 import { Hono } from "hono";
-import { createTaskSchema, updateTaskSchema, taskFilterSchema } from "@cadence/types";
+import {
+  createTaskSchema,
+  updateTaskSchema,
+  taskFilterSchema,
+  moveTaskSchema,
+} from "@cadence/types";
 import {
   createTask,
   listTasks,
+  listBacklog,
   getTaskInProject,
   updateTaskInProject,
+  setTaskSprint,
   deleteTaskInProject,
 } from "../db/tasks";
 import { getSprintInProject } from "../db/sprints";
@@ -46,6 +53,26 @@ taskRoutes.post("/", requireProjectWrite, validate("json", createTaskSchema), as
 taskRoutes.get("/", requireProjectAccess, validate("query", taskFilterSchema), async (c) => {
   return c.json(await listTasks(getProjectFromContext(c).id, c.req.valid("query")));
 });
+
+// Registered before /:taskId so the static path wins.
+taskRoutes.get("/backlog", requireProjectAccess, async (c) => {
+  return c.json(await listBacklog(getProjectFromContext(c).id));
+});
+
+// Move a task into a sprint or back to the backlog (sprintId: null).
+taskRoutes.put(
+  "/:taskId/sprint",
+  requireProjectWrite,
+  validate("json", moveTaskSchema),
+  async (c) => {
+    const project = getProjectFromContext(c);
+    const taskId = c.req.param("taskId");
+    if (!(await getTaskInProject(project.id, taskId))) throw new HttpError(404, "Task not found");
+    const { sprintId } = c.req.valid("json");
+    await assertRefs(project.id, { sprintId });
+    return c.json(await setTaskSprint(project.id, taskId, sprintId));
+  },
+);
 
 taskRoutes.get("/:taskId", requireProjectAccess, async (c) => {
   const task = await getTaskInProject(getProjectFromContext(c).id, c.req.param("taskId"));

@@ -19,6 +19,11 @@ const fields = {
 export const createTaskSchema = z.object(fields);
 export const updateTaskSchema = z.object(fields).partial();
 
+// Move a task into a sprint, or back to the backlog with null.
+export const moveTaskSchema = z.object({
+  sprintId: z.uuid().nullable(),
+});
+
 export const taskFilterSchema = z.object({
   assigneeId: z.string().optional(),
   status: taskStatusSchema.optional(),
@@ -28,4 +33,5 @@ export const taskFilterSchema = z.object({
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
 export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
+export type MoveTaskInput = z.infer<typeof moveTaskSchema>;
 export type TaskFilter = z.infer<typeof taskFilterSchema>;

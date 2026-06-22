@@ -7,6 +7,7 @@ import {
   updateSprintInProject,
   deleteSprintInProject,
 } from "../db/sprints";
+import { listSprintTasks } from "../db/tasks";
 import { validate } from "../lib/validate";
 import { HttpError } from "../lib/http-error";
 import {
@@ -37,6 +38,14 @@ sprintRoutes.get("/:sprintId", requireProjectAccess, async (c) => {
   const sprint = await getSprintInProject(getProjectFromContext(c).id, c.req.param("sprintId"));
   if (!sprint) throw new HttpError(404, "Sprint not found");
   return c.json(sprint);
+});
+
+// Tasks committed to this sprint.
+sprintRoutes.get("/:sprintId/tasks", requireProjectAccess, async (c) => {
+  const project = getProjectFromContext(c);
+  const sprintId = c.req.param("sprintId");
+  if (!(await getSprintInProject(project.id, sprintId))) throw new HttpError(404, "Sprint not found");
+  return c.json(await listSprintTasks(project.id, sprintId));
 });
 
 sprintRoutes.patch(
