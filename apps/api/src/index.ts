@@ -11,6 +11,7 @@ import {
 } from "./middleware/session";
 import { requestLogger } from "./middleware/request-log";
 import { onError } from "./middleware/error";
+import { workspaceRoutes } from "./routes/workspaces";
 
 const app = new Hono<{ Variables: AppVariables }>();
 
@@ -35,6 +36,8 @@ app.get("/health/db", async (c) => {
 
 // A guarded route, used to confirm auth works. Real protected routes follow this pattern.
 app.get("/me", requireAuth, (c) => c.json({ user: c.get("user") }));
+
+app.route("/workspaces", workspaceRoutes);
 
 logger.info({ port: env.PORT }, "API server starting");
 
