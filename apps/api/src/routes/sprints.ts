@@ -8,6 +8,11 @@ import {
   deleteSprintInProject,
 } from "../db/sprints";
 import { listSprintTasks } from "../db/tasks";
+import {
+  getSprintProgress,
+  getSprintCapacity,
+  getSprintWorkload,
+} from "../db/insights";
 import { validate } from "../lib/validate";
 import { HttpError } from "../lib/http-error";
 import {
@@ -46,6 +51,29 @@ sprintRoutes.get("/:sprintId/tasks", requireProjectAccess, async (c) => {
   const sprintId = c.req.param("sprintId");
   if (!(await getSprintInProject(project.id, sprintId))) throw new HttpError(404, "Sprint not found");
   return c.json(await listSprintTasks(project.id, sprintId));
+});
+
+// Progress: task counts by status.
+sprintRoutes.get("/:sprintId/progress", requireProjectAccess, async (c) => {
+  const project = getProjectFromContext(c);
+  const sprintId = c.req.param("sprintId");
+  if (!(await getSprintInProject(project.id, sprintId))) throw new HttpError(404, "Sprint not found");
+  return c.json(await getSprintProgress(project.id, sprintId));
+});
+
+// Capacity: committed effort vs the sprint's capacity.
+sprintRoutes.get("/:sprintId/capacity", requireProjectAccess, async (c) => {
+  const capacity = await getSprintCapacity(getProjectFromContext(c).id, c.req.param("sprintId"));
+  if (!capacity) throw new HttpError(404, "Sprint not found");
+  return c.json(capacity);
+});
+
+// Workload: task count and points per assignee.
+sprintRoutes.get("/:sprintId/workload", requireProjectAccess, async (c) => {
+  const project = getProjectFromContext(c);
+  const sprintId = c.req.param("sprintId");
+  if (!(await getSprintInProject(project.id, sprintId))) throw new HttpError(404, "Sprint not found");
+  return c.json(await getSprintWorkload(project.id, sprintId));
 });
 
 sprintRoutes.patch(
