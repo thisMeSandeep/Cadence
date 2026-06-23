@@ -1,0 +1,158 @@
+import { useMemo } from 'react'
+import { X } from 'lucide-react'
+import type { Priority, TaskStatus } from '@cadence/types'
+import { useResolvedProject } from '../projects/queries'
+import { useProjectMembers } from '../projects/team-queries'
+import { useTasks } from '../tasks/hooks'
+import type { Task } from '../tasks/hooks'
+import type { TaskAssignee } from '../tasks/task-card'
+import { BoardColumn } from './column'
+import { EmptyState } from '../../components/empty-state'
+import { Button } from '../../components/ui/button'
+import { Skeleton } from '../../components/ui/skeleton'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../components/ui/select'
+
+export type BoardFilters = { assigneeId?: string; priority?: Priority; sprintId?: string }
+
+const COLUMNS: { status: TaskStatus; label: string }[] = [
+  { status: 'backlog', label: 'Backlog' },
+  { status: 'todo', label: 'To do' },
+  { status: 'in_progress', label: 'In progress' },
+  { status: 'in_review', label: 'In review' },
+  { status: 'done', label: 'Done' },
+]
+
+const PRIORITY_RANK: Record<Priority, number> = { critical: 0, high: 1, medium: 2, low: 3 }
+const PRIORITIES: Priority[] = ['critical', 'high', 'medium', 'low']
+const ALL = 'all' // Select sentinel — Radix items can't have empty values.
+
+// Group tasks by status, ordered within a column by priority then creation.
+function groupByStatus(tasks: Task[]) {
+  const groups: Record<TaskStatus, Task[]> = {
+    backlog: [],
+    todo: [],
+    in_progress: [],
+    in_review: [],
+    done: [],
+  }
+  for (const task of tasks) groups[task.status].push(task)
+  for (const status of Object.keys(groups) as TaskStatus[]) {
+    groups[status].sort(
+      (a, b) =>
+        PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] ||
+        a.createdAt.localeCompare(b.createdAt),
+    )
+  }
+  return groups
+}
+
+export function Board({
+  workspaceSlug,
+  projectKey,
+  filters,
+  onFiltersChange,
+}: {
+  workspaceSlug: string
+  projectKey: string
+  filters: BoardFilters
+  onFiltersChange: (next: Partial<BoardFilters>) => void
+}) {
+  const { project, isPending } = useResolvedProject(workspaceSlug, projectKey)
+  const projectId = project?.id ?? ''
+  const { data: members } = useProjectMembers(projectId)
+  const { data: tasks, isPending: tasksPending } = useTasks(projectId, filters)
+
+  const assignees = useMemo(() => {
+    const map = new Map<string, TaskAssignee>()
+    members?.forEach((m) => map.set(m.userId, { name: m.name, image: m.image }))
+    return map
+  }, [members])
+
+  const groups = useMemo(() => groupByStatus(tasks ?? []), [tasks])
+
+  if (isPending) {
+    return <Skeleton className="m-6 h-64" />
+  }
+  if (!project) {
+    return <p className="p-6 text-sm text-muted-foreground">Project not found.</p>
+  }
+
+  const hasFilters = Boolean(filters.assigneeId || filters.priority || filters.sprintId)
+  const total = tasks?.length ?? 0
+
+  return (
+    <div className="flex flex-col gap-4 p-6">
+      <div className="flex items-center gap-2">
+        <Select
+          value={filters.priority ?? ALL}
+          onValueChange={(v) => onFiltersChange({ priority: v === ALL ? undefined : (v as Priority) })}
+        >
+          <SelectTrigger size="sm" className="w-36 capitalize">
+            <SelectValue placeholder="Priority" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>All priorities</SelectItem>
+            {PRIORITIES.map((p) => (
+              <SelectItem key={p} value={p} className="capitalize">
+                {p}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          value={filters.assigneeId ?? ALL}
+          onValueChange={(v) => onFiltersChange({ assigneeId: v === ALL ? undefined : v })}
+        >
+          <SelectTrigger size="sm" className="w-44">
+            <SelectValue placeholder="Assignee" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>All assignees</SelectItem>
+            {members?.map((m) => (
+              <SelectItem key={m.userId} value={m.userId}>
+                {m.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        {hasFilters && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onFiltersChange({ assigneeId: undefined, priority: undefined, sprintId: undefined })}
+          >
+            <X data-icon="inline-start" />
+            Clear
+          </Button>
+        )}
+      </div>
+
+      {tasksPending ? (
+        <Skeleton className="h-64" />
+      ) : total === 0 && !hasFilters ? (
+        <div className="flex min-h-[50vh] items-stretch">
+          <EmptyState variant="no-data" title="No tasks yet" description="Tasks you create will show up on the board." />
+        </div>
+      ) : (
+        <div className="flex gap-4 overflow-x-auto pb-4">
+          {COLUMNS.map((col) => (
+            <BoardColumn
+              key={col.status}
+              label={col.label}
+              tasks={groups[col.status]}
+              assignees={assignees}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

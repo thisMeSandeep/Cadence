@@ -11,12 +11,19 @@ export async function sendEmail(opts: { to: string; subject: string; html: strin
     logger.warn({ to: opts.to, subject: opts.subject }, "email not sent (no RESEND_API_KEY)");
     return;
   }
-  await resend.emails.send({
+  // Resend returns errors in the response (it doesn't throw), so surface them —
+  // otherwise a bad from-address or domain fails silently.
+  const { data, error } = await resend.emails.send({
     from: env.EMAIL_FROM,
     to: opts.to,
     subject: opts.subject,
     html: opts.html,
   });
+  if (error) {
+    logger.error({ to: opts.to, from: env.EMAIL_FROM, error }, "email send failed");
+    return;
+  }
+  logger.info({ to: opts.to, id: data?.id }, "email sent");
 }
 
 export async function sendInvitationEmail(opts: {
