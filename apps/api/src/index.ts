@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { sql } from "drizzle-orm";
 import { logger } from "@cadence/logger";
 import { env } from "./config/env";
@@ -28,6 +29,8 @@ import { startDueDateSweeps } from "./notifications/schedule";
 const app = new Hono<{ Variables: AppVariables }>();
 
 app.onError(onError);
+// Allow the web app (a separate origin) to call the API with the session cookie.
+app.use("*", cors({ origin: env.WEB_URL, credentials: true }));
 app.use("*", requestLogger);
 app.use("*", sessionMiddleware);
 
