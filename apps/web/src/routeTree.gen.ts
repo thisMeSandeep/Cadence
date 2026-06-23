@@ -25,6 +25,7 @@ import { Route as AuthedWorkspaceSlugProjectKeySprintsIndexRouteImport } from '.
 import { Route as AuthedWorkspaceSlugProjectKeyListIndexRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/list/index'
 import { Route as AuthedWorkspaceSlugProjectKeyBoardIndexRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/board/index'
 import { Route as AuthedWorkspaceSlugProjectKeyBacklogIndexRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/backlog/index'
+import { Route as AuthedWorkspaceSlugProjectKeyTasksTaskIdIndexRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/tasks/$taskId/index'
 
 const AuthedRouteRoute = AuthedRouteRouteImport.update({
   id: '/_authed',
@@ -115,6 +116,12 @@ const AuthedWorkspaceSlugProjectKeyBacklogIndexRoute =
     path: '/backlog/',
     getParentRoute: () => AuthedWorkspaceSlugProjectKeyRouteRoute,
   } as any)
+const AuthedWorkspaceSlugProjectKeyTasksTaskIdIndexRoute =
+  AuthedWorkspaceSlugProjectKeyTasksTaskIdIndexRouteImport.update({
+    id: '/tasks/$taskId/',
+    path: '/tasks/$taskId/',
+    getParentRoute: () => AuthedWorkspaceSlugProjectKeyRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/$workspaceSlug/$projectKey/list/': typeof AuthedWorkspaceSlugProjectKeyListIndexRoute
   '/$workspaceSlug/$projectKey/sprints/': typeof AuthedWorkspaceSlugProjectKeySprintsIndexRoute
   '/$workspaceSlug/$projectKey/team/': typeof AuthedWorkspaceSlugProjectKeyTeamIndexRoute
+  '/$workspaceSlug/$projectKey/tasks/$taskId/': typeof AuthedWorkspaceSlugProjectKeyTasksTaskIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AuthedIndexRoute
@@ -147,6 +155,7 @@ export interface FileRoutesByTo {
   '/$workspaceSlug/$projectKey/list': typeof AuthedWorkspaceSlugProjectKeyListIndexRoute
   '/$workspaceSlug/$projectKey/sprints': typeof AuthedWorkspaceSlugProjectKeySprintsIndexRoute
   '/$workspaceSlug/$projectKey/team': typeof AuthedWorkspaceSlugProjectKeyTeamIndexRoute
+  '/$workspaceSlug/$projectKey/tasks/$taskId': typeof AuthedWorkspaceSlugProjectKeyTasksTaskIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -166,6 +175,7 @@ export interface FileRoutesById {
   '/_authed/$workspaceSlug/$projectKey/list/': typeof AuthedWorkspaceSlugProjectKeyListIndexRoute
   '/_authed/$workspaceSlug/$projectKey/sprints/': typeof AuthedWorkspaceSlugProjectKeySprintsIndexRoute
   '/_authed/$workspaceSlug/$projectKey/team/': typeof AuthedWorkspaceSlugProjectKeyTeamIndexRoute
+  '/_authed/$workspaceSlug/$projectKey/tasks/$taskId/': typeof AuthedWorkspaceSlugProjectKeyTasksTaskIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/$workspaceSlug/$projectKey/list/'
     | '/$workspaceSlug/$projectKey/sprints/'
     | '/$workspaceSlug/$projectKey/team/'
+    | '/$workspaceSlug/$projectKey/tasks/$taskId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/$workspaceSlug/$projectKey/list'
     | '/$workspaceSlug/$projectKey/sprints'
     | '/$workspaceSlug/$projectKey/team'
+    | '/$workspaceSlug/$projectKey/tasks/$taskId'
   id:
     | '__root__'
     | '/_authed'
@@ -218,6 +230,7 @@ export interface FileRouteTypes {
     | '/_authed/$workspaceSlug/$projectKey/list/'
     | '/_authed/$workspaceSlug/$projectKey/sprints/'
     | '/_authed/$workspaceSlug/$projectKey/team/'
+    | '/_authed/$workspaceSlug/$projectKey/tasks/$taskId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -341,6 +354,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedWorkspaceSlugProjectKeyBacklogIndexRouteImport
       parentRoute: typeof AuthedWorkspaceSlugProjectKeyRouteRoute
     }
+    '/_authed/$workspaceSlug/$projectKey/tasks/$taskId/': {
+      id: '/_authed/$workspaceSlug/$projectKey/tasks/$taskId/'
+      path: '/tasks/$taskId'
+      fullPath: '/$workspaceSlug/$projectKey/tasks/$taskId/'
+      preLoaderRoute: typeof AuthedWorkspaceSlugProjectKeyTasksTaskIdIndexRouteImport
+      parentRoute: typeof AuthedWorkspaceSlugProjectKeyRouteRoute
+    }
   }
 }
 
@@ -351,6 +371,7 @@ interface AuthedWorkspaceSlugProjectKeyRouteRouteChildren {
   AuthedWorkspaceSlugProjectKeyListIndexRoute: typeof AuthedWorkspaceSlugProjectKeyListIndexRoute
   AuthedWorkspaceSlugProjectKeySprintsIndexRoute: typeof AuthedWorkspaceSlugProjectKeySprintsIndexRoute
   AuthedWorkspaceSlugProjectKeyTeamIndexRoute: typeof AuthedWorkspaceSlugProjectKeyTeamIndexRoute
+  AuthedWorkspaceSlugProjectKeyTasksTaskIdIndexRoute: typeof AuthedWorkspaceSlugProjectKeyTasksTaskIdIndexRoute
 }
 
 const AuthedWorkspaceSlugProjectKeyRouteRouteChildren: AuthedWorkspaceSlugProjectKeyRouteRouteChildren =
@@ -367,6 +388,8 @@ const AuthedWorkspaceSlugProjectKeyRouteRouteChildren: AuthedWorkspaceSlugProjec
       AuthedWorkspaceSlugProjectKeySprintsIndexRoute,
     AuthedWorkspaceSlugProjectKeyTeamIndexRoute:
       AuthedWorkspaceSlugProjectKeyTeamIndexRoute,
+    AuthedWorkspaceSlugProjectKeyTasksTaskIdIndexRoute:
+      AuthedWorkspaceSlugProjectKeyTasksTaskIdIndexRoute,
   }
 
 const AuthedWorkspaceSlugProjectKeyRouteRouteWithChildren =

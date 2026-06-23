@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import { Plus, X } from 'lucide-react'
 import {
   DndContext,
@@ -90,6 +91,9 @@ export function Board({
   const groups = useMemo(() => groupByStatus(tasks ?? []), [tasks])
 
   const move = useMoveTask(projectId)
+  const navigate = useNavigate()
+  const openTask = (taskId: string) =>
+    navigate({ to: '/$workspaceSlug/$projectKey/tasks/$taskId', params: { workspaceSlug, projectKey, taskId } })
   const [activeId, setActiveId] = useState<string | null>(null)
   // Pointer needs a small drag threshold so clicks still work; keyboard sensor
   // makes the board operable without a mouse.
@@ -215,6 +219,7 @@ export function Board({
                 label={col.label}
                 tasks={groups[col.status]}
                 assignees={assignees}
+                onOpenTask={openTask}
               />
             ))}
           </div>

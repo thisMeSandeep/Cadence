@@ -66,15 +66,40 @@ export function useCreateTask(projectId: string) {
   })
 }
 
+// Optimistic per-field update (F5): patches the task in its detail cache and in
+// every cached list by id, rolls back on error, invalidates on settle. The patch
+// is a merge, so it's idempotent and an SSE echo reconciles cleanly.
 export function useUpdateTask(projectId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ taskId, patch }: { taskId: string; patch: UpdateTaskInput }) =>
       apiFetch<Task>(`/projects/${projectId}/tasks/${taskId}`, { method: 'PATCH', body: patch }),
-    onSuccess: (task) => {
-      // Invalidate the lists (any filter) and this task's detail.
+    onMutate: async ({ taskId, patch }) => {
+      const listsKey = qk.project(projectId).tasks()
+      const detailKey = qk.project(projectId).task(taskId).detail
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: listsKey }),
+        queryClient.cancelQueries({ queryKey: detailKey }),
+      ])
+      const lists = queryClient.getQueriesData<Task[]>({ queryKey: listsKey })
+      const detail = queryClient.getQueryData<Task>(detailKey)
+      for (const [key, list] of lists) {
+        if (!list) continue
+        queryClient.setQueryData<Task[]>(
+          key,
+          list.map((t) => (t.id === taskId ? ({ ...t, ...patch } as Task) : t)),
+        )
+      }
+      if (detail) queryClient.setQueryData<Task>(detailKey, { ...detail, ...patch } as Task)
+      return { lists, detail, detailKey }
+    },
+    onError: (_error, _vars, context) => {
+      context?.lists.forEach(([key, list]) => queryClient.setQueryData(key, list))
+      if (context) queryClient.setQueryData(context.detailKey, context.detail)
+    },
+    onSettled: (_data, _error, { taskId }) => {
       queryClient.invalidateQueries({ queryKey: qk.project(projectId).tasks() })
-      queryClient.invalidateQueries({ queryKey: qk.project(projectId).task(task.id).detail })
+      queryClient.invalidateQueries({ queryKey: qk.project(projectId).task(taskId).detail })
     },
   })
 }

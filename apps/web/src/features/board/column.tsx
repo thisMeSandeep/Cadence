@@ -10,11 +10,13 @@ export function BoardColumn({
   label,
   tasks,
   assignees,
+  onOpenTask,
 }: {
   status: TaskStatus
   label: string
   tasks: Task[]
   assignees: Map<string, TaskAssignee>
+  onOpenTask: (taskId: string) => void
 }) {
   // The column is the drop target; its id is the status a dropped task moves to.
   const { setNodeRef, isOver } = useDroppable({ id: status })
@@ -42,6 +44,7 @@ export function BoardColumn({
               key={task.id}
               task={task}
               assignee={task.assigneeId ? assignees.get(task.assigneeId) : undefined}
+              onOpen={() => onOpenTask(task.id)}
             />
           ))
         )}

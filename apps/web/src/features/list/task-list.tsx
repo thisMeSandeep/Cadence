@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { Link } from '@tanstack/react-router'
 import { ChevronDown, ChevronUp, Plus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -239,7 +240,14 @@ export function TaskList({
           </TableHeader>
           <TableBody>
             {sorted.map((task) => (
-              <TaskRow key={task.id} task={task} projectId={projectId} members={members ?? []} />
+              <TaskRow
+                key={task.id}
+                task={task}
+                projectId={projectId}
+                workspaceSlug={workspaceSlug}
+                projectKey={projectKey}
+                members={members ?? []}
+              />
             ))}
           </TableBody>
         </Table>
@@ -251,10 +259,14 @@ export function TaskList({
 function TaskRow({
   task,
   projectId,
+  workspaceSlug,
+  projectKey,
   members,
 }: {
   task: Task
   projectId: string
+  workspaceSlug: string
+  projectKey: string
   members: { userId: string; name: string }[]
 }) {
   const update = useUpdateTask(projectId)
@@ -272,7 +284,13 @@ function TaskRow({
     <TableRow>
       <TableCell className="font-medium">
         <div className="flex items-center gap-2">
-          <span className="truncate">{task.title}</span>
+          <Link
+            to="/$workspaceSlug/$projectKey/tasks/$taskId"
+            params={{ workspaceSlug, projectKey, taskId: task.id }}
+            className="truncate hover:underline"
+          >
+            {task.title}
+          </Link>
           {task.isBlocked && <Badge variant="destructive">Blocked</Badge>}
         </div>
       </TableCell>
