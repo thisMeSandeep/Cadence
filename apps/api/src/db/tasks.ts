@@ -1,7 +1,24 @@
-import { and, eq, ne, gte, lte, lt, isNull, isNotNull } from "drizzle-orm";
-import { tasks } from "@cadence/db";
+import { and, eq, ne, gte, lte, lt, isNull, isNotNull, getTableColumns } from "drizzle-orm";
+import { tasks, projects, workspaces } from "@cadence/db";
 import type { CreateTaskInput, UpdateTaskInput, TaskFilter } from "@cadence/types";
 import { db } from "./client";
+
+// Every task assigned to the user, across all projects, with the project + the
+// workspace slug so the UI can group them and link to each task in context.
+// Being the assignee implies access, so no extra scoping is needed.
+export function listTasksAssignedTo(userId: string) {
+  return db
+    .select({
+      ...getTableColumns(tasks),
+      projectKey: projects.key,
+      projectName: projects.name,
+      workspaceSlug: workspaces.slug,
+    })
+    .from(tasks)
+    .innerJoin(projects, eq(tasks.projectId, projects.id))
+    .innerJoin(workspaces, eq(projects.workspaceId, workspaces.id))
+    .where(eq(tasks.assigneeId, userId));
+}
 
 export async function createTask(
   projectId: string,

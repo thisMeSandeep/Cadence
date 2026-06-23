@@ -4,10 +4,12 @@ import { sql } from "drizzle-orm";
 import { logger } from "@cadence/logger";
 import { env } from "./config/env";
 import { db } from "./db/client";
+import { listTasksAssignedTo } from "./db/tasks";
 import { auth } from "./lib/auth";
 import {
   sessionMiddleware,
   requireAuth,
+  getUser,
   type AppVariables,
 } from "./middleware/session";
 import { requestLogger } from "./middleware/request-log";
@@ -51,6 +53,11 @@ app.get("/health/db", async (c) => {
 
 // A guarded route, used to confirm auth works. Real protected routes follow this pattern.
 app.get("/me", requireAuth, (c) => c.json({ user: c.get("user") }));
+
+// Tasks assigned to the current user across every project (the My Tasks view).
+app.get("/me/tasks", requireAuth, async (c) => {
+  return c.json(await listTasksAssignedTo(getUser(c).id));
+});
 
 app.route("/workspaces", workspaceRoutes);
 app.route("/workspaces/:workspaceId/invitations", invitationRoutes);
