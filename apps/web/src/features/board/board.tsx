@@ -1,12 +1,24 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { X } from 'lucide-react'
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  closestCorners,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core'
 import type { Priority, TaskStatus } from '@cadence/types'
 import { useResolvedProject } from '../projects/queries'
 import { useProjectMembers } from '../projects/team-queries'
 import { useTasks } from '../tasks/hooks'
 import type { Task } from '../tasks/hooks'
-import type { TaskAssignee } from '../tasks/task-card'
+import { TaskCard, type TaskAssignee } from '../tasks/task-card'
 import { BoardColumn } from './column'
+import { useMoveTask } from './use-move-task'
 import { EmptyState } from '../../components/empty-state'
 import { Button } from '../../components/ui/button'
 import { Skeleton } from '../../components/ui/skeleton'
@@ -76,6 +88,32 @@ export function Board({
 
   const groups = useMemo(() => groupByStatus(tasks ?? []), [tasks])
 
+  const move = useMoveTask(projectId)
+  const [activeId, setActiveId] = useState<string | null>(null)
+  // Pointer needs a small drag threshold so clicks still work; keyboard sensor
+  // makes the board operable without a mouse.
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor),
+  )
+
+  function onDragStart(event: DragStartEvent) {
+    setActiveId(String(event.active.id))
+  }
+
+  function onDragEnd(event: DragEndEvent) {
+    setActiveId(null)
+    const { active, over } = event
+    if (!over) return
+    const taskId = String(active.id)
+    const newStatus = over.id as TaskStatus // only columns are droppable
+    const task = tasks?.find((t) => t.id === taskId)
+    if (!task || task.status === newStatus) return
+    move.mutate({ taskId, status: newStatus })
+  }
+
+  const activeTask = tasks?.find((t) => t.id === activeId)
+
   if (isPending) {
     return <Skeleton className="m-6 h-64" />
   }
@@ -142,16 +180,34 @@ export function Board({
           <EmptyState variant="no-data" title="No tasks yet" description="Tasks you create will show up on the board." />
         </div>
       ) : (
-        <div className="flex gap-4 overflow-x-auto pb-4">
-          {COLUMNS.map((col) => (
-            <BoardColumn
-              key={col.status}
-              label={col.label}
-              tasks={groups[col.status]}
-              assignees={assignees}
-            />
-          ))}
-        </div>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
+          onDragCancel={() => setActiveId(null)}
+        >
+          <div className="flex gap-4 overflow-x-auto pb-4">
+            {COLUMNS.map((col) => (
+              <BoardColumn
+                key={col.status}
+                status={col.status}
+                label={col.label}
+                tasks={groups[col.status]}
+                assignees={assignees}
+              />
+            ))}
+          </div>
+          <DragOverlay>
+            {activeTask && (
+              <TaskCard
+                task={activeTask}
+                assignee={activeTask.assigneeId ? assignees.get(activeTask.assigneeId) : undefined}
+                className="rotate-1 shadow-sm"
+              />
+            )}
+          </DragOverlay>
+        </DndContext>
       )}
     </div>
   )

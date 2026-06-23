@@ -1,0 +1,37 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { TaskStatus } from '@cadence/types'
+import { apiFetch } from '../../lib/api'
+import { qk } from '../../lib/query-keys'
+import type { Task } from '../tasks/hooks'
+
+// Optimistic status move (F5). Patches the task by id across every cached board
+// list, snapshots for rollback, and invalidates on settle. The patch is
+// idempotent by id, so a later SSE echo of the same move reconciles cleanly (F4).
+export function useMoveTask(projectId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ taskId, status }: { taskId: string; status: TaskStatus }) =>
+      apiFetch<Task>(`/projects/${projectId}/tasks/${taskId}`, {
+        method: 'PATCH',
+        body: { status },
+      }),
+    onMutate: async ({ taskId, status }) => {
+      const tasksKey = qk.project(projectId).tasks()
+      await queryClient.cancelQueries({ queryKey: tasksKey })
+      // Snapshot every cached list variant (each filter combo) for rollback.
+      const snapshots = queryClient.getQueriesData<Task[]>({ queryKey: tasksKey })
+      for (const [key, list] of snapshots) {
+        if (!list) continue
+        queryClient.setQueryData<Task[]>(
+          key,
+          list.map((t) => (t.id === taskId ? { ...t, status } : t)),
+        )
+      }
+      return { snapshots }
+    },
+    onError: (_error, _vars, context) => {
+      context?.snapshots.forEach(([key, list]) => queryClient.setQueryData(key, list))
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: qk.project(projectId).tasks() }),
+  })
+}
