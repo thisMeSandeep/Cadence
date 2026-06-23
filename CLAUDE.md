@@ -31,6 +31,11 @@ This repo ships curated skill packs for our exact stack. When I touch one of the
 | TanStack Router — routes, search params, loaders | `.agents/skills/tanstack-router/SKILL.md` |
 | Keyboard shortcuts | `.agents/skills/tanstack-hotkeys/SKILL.md` (+ `references/`) |
 | React perf / refactoring | `.agents/skills/vercel-react-best-practices/SKILL.md` (+ `rules/`) |
+| Building any UI — components, layout, a11y, state, anti-AI-aesthetic | `.agents/skills/frontend-ui-engineering/SKILL.md` |
+| shadcn/ui — adding/composing components, CLI, forms, empty states | `.agents/skills/shadcn/SKILL.md` (+ `rules/`) |
+| Drop-in CSS transitions (modal, dropdown, panel, page, success, shake) | `.agents/skills/transitions-dev/SKILL.md` (+ numbered refs) |
+| Animation performance — jank, FLIP, compositor, blur | `.agents/skills/fixing-motion-performance/SKILL.md` |
+| Morphing/transforming icons (shared 3-line SVG) | `.agents/skills/morphing-icons/SKILL.md` |
 
 Note: `vercel-react-best-practices` is Next.js-flavored. We are a **Vite SPA, no Next.js** — ignore its RSC / Server Actions / server-rendering rules; apply only the client rendering, re-render, and bundle rules.
 
