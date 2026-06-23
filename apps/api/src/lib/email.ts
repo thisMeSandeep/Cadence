@@ -24,7 +24,7 @@ export async function sendInvitationEmail(opts: {
   workspaceName: string;
   token: string;
 }) {
-  const link = `${env.WEB_URL}/invite/accept?token=${opts.token}`;
+  const link = `${env.WEB_URL}/invite/${opts.token}`;
   await sendEmail({
     to: opts.to,
     subject: `You've been invited to ${opts.workspaceName} on Cadence`,
