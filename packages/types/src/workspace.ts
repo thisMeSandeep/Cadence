@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { workspaceRoleSchema } from "./enums";
 
 const slug = z
   .string()
@@ -16,5 +17,10 @@ export const updateWorkspaceSchema = z.object({
   slug: slug.optional(),
 });
 
+export const updateMemberRoleSchema = z.object({
+  role: workspaceRoleSchema,
+});
+
 export type CreateWorkspaceInput = z.infer<typeof createWorkspaceSchema>;
 export type UpdateWorkspaceInput = z.infer<typeof updateWorkspaceSchema>;
+export type UpdateMemberRoleInput = z.infer<typeof updateMemberRoleSchema>;

@@ -1,5 +1,6 @@
 import { and, eq, getTableColumns } from "drizzle-orm";
-import { workspaces, workspaceMembers } from "@cadence/db";
+import { workspaces, workspaceMembers, user } from "@cadence/db";
+import type { WorkspaceRole } from "@cadence/types";
 import { db } from "./client";
 
 // Create a workspace and make the creator its admin, in one transaction.
@@ -63,6 +64,48 @@ export async function listWorkspaceAdminIds(workspaceId: string) {
     .from(workspaceMembers)
     .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.role, "admin")));
   return rows.map((r) => r.userId);
+}
+
+// A workspace's members with their user profile and role.
+export function listWorkspaceMembers(workspaceId: string) {
+  return db
+    .select({
+      userId: workspaceMembers.userId,
+      role: workspaceMembers.role,
+      name: user.name,
+      email: user.email,
+      image: user.image,
+      joinedAt: workspaceMembers.createdAt,
+    })
+    .from(workspaceMembers)
+    .innerJoin(user, eq(workspaceMembers.userId, user.id))
+    .where(eq(workspaceMembers.workspaceId, workspaceId));
+}
+
+export async function updateMemberRole(
+  workspaceId: string,
+  userId: string,
+  role: WorkspaceRole,
+) {
+  const [membership] = await db
+    .update(workspaceMembers)
+    .set({ role })
+    .where(
+      and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)),
+    )
+    .returning();
+  return membership;
+}
+
+// Removes a member, scoped to the workspace. Returns the row if it existed.
+export async function removeMember(workspaceId: string, userId: string) {
+  const [removed] = await db
+    .delete(workspaceMembers)
+    .where(
+      and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)),
+    )
+    .returning();
+  return removed;
 }
 
 export async function updateWorkspace(

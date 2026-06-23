@@ -14,6 +14,7 @@ export const qk = {
   workspace: (workspaceId: string) => ({
     detail: ["workspaces", workspaceId] as const,
     projects: ["workspaces", workspaceId, "projects"] as const,
+    members: ["workspaces", workspaceId, "members"] as const,
     invitations: ["workspaces", workspaceId, "invitations"] as const,
   }),
 
