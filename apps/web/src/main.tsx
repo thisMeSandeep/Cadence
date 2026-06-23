@@ -9,6 +9,8 @@ const router = createRouter({
   routeTree,
   defaultPreload: 'intent',
   scrollRestoration: true,
+  // Available to every route's loader/beforeLoad (e.g. the auth guard).
+  context: { queryClient },
 })
 
 declare module '@tanstack/react-router' {

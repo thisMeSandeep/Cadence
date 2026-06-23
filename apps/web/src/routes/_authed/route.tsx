@@ -1,7 +1,19 @@
-import { Outlet, createFileRoute } from '@tanstack/react-router'
+import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
+import { sessionQueryOptions } from '../../hooks/use-session'
 
-export const Route = createFileRoute('/_authed')({ component: Layout })
+export const Route = createFileRoute('/_authed')({
+  // Gate everything under _authed: load the session, bounce to /login if absent,
+  // preserving where the user was headed so we can return them after sign-in.
+  beforeLoad: async ({ context, location }) => {
+    const session = await context.queryClient.ensureQueryData(sessionQueryOptions)
+    if (!session?.user) {
+      throw redirect({ to: '/login', search: { redirect: location.href } })
+    }
+  },
+  component: Layout,
+})
 
 function Layout() {
+  // App shell (nav, switcher) lands here in Step 10; for now just the outlet.
   return <Outlet />
 }
