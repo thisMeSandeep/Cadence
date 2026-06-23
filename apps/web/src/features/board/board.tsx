@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import {
   DndContext,
   DragOverlay,
@@ -17,6 +17,7 @@ import { useProjectMembers } from '../projects/team-queries'
 import { useTasks } from '../tasks/hooks'
 import type { Task } from '../tasks/hooks'
 import { TaskCard, type TaskAssignee } from '../tasks/task-card'
+import { CreateTaskDialog } from '../tasks/create-task-dialog'
 import { BoardColumn } from './column'
 import { useMoveTask } from './use-move-task'
 import { EmptyState } from '../../components/empty-state'
@@ -171,13 +172,32 @@ export function Board({
             Clear
           </Button>
         )}
+        <div className="flex-1" />
+        <CreateTaskDialog projectId={projectId}>
+          <Button size="sm">
+            <Plus data-icon="inline-start" />
+            New task
+          </Button>
+        </CreateTaskDialog>
       </div>
 
       {tasksPending ? (
         <Skeleton className="h-64" />
       ) : total === 0 && !hasFilters ? (
         <div className="flex min-h-[50vh] items-stretch">
-          <EmptyState variant="no-data" title="No tasks yet" description="Tasks you create will show up on the board." />
+          <EmptyState
+            variant="no-data"
+            title="No tasks yet"
+            description="Create your first task to get the board going."
+            action={
+              <CreateTaskDialog projectId={projectId}>
+                <Button>
+                  <Plus data-icon="inline-start" />
+                  New task
+                </Button>
+              </CreateTaskDialog>
+            }
+          />
         </div>
       ) : (
         <DndContext
