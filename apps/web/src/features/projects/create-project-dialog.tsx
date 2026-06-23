@@ -1,0 +1,130 @@
+import { type ReactNode, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useNavigate } from '@tanstack/react-router'
+import { createProjectSchema, type CreateProjectInput } from '@cadence/types'
+import { ApiError } from '../../lib/api'
+import { useCreateProject } from './queries'
+import { Button } from '../../components/ui/button'
+import { Input } from '../../components/ui/input'
+import { Textarea } from '../../components/ui/textarea'
+import { Spinner } from '../../components/ui/spinner'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '../../components/ui/dialog'
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '../../components/ui/field'
+
+// A valid key: uppercase letters/numbers, starts with a letter, max 10.
+function deriveKey(name: string) {
+  return name
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .replace(/^[0-9]+/, '')
+    .slice(0, 10)
+}
+
+export function CreateProjectDialog({
+  workspaceSlug,
+  workspaceId,
+  children,
+}: {
+  workspaceSlug: string
+  workspaceId: string
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  const navigate = useNavigate()
+  const create = useCreateProject(workspaceId)
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    setError,
+    reset,
+    formState: { errors, dirtyFields, isSubmitting },
+  } = useForm<CreateProjectInput>({
+    resolver: zodResolver(createProjectSchema),
+    defaultValues: { name: '', key: '', description: '' },
+  })
+
+  const onSubmit = handleSubmit(async (values) => {
+    try {
+      const project = await create.mutateAsync(values)
+      setOpen(false)
+      reset()
+      navigate({
+        to: '/$workspaceSlug/$projectKey/board',
+        params: { workspaceSlug, projectKey: project.key },
+      })
+    } catch (e) {
+      setError('root', { message: e instanceof ApiError ? e.message : 'Could not create project' })
+    }
+  })
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) reset()
+      }}
+    >
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Create project</DialogTitle>
+          <DialogDescription>Projects hold sprints, tasks, and a board.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={onSubmit}>
+          <FieldGroup>
+            {errors.root && <FieldError errors={[errors.root]} />}
+            <Field data-invalid={!!errors.name}>
+              <FieldLabel htmlFor="name">Name</FieldLabel>
+              <Input
+                id="name"
+                aria-invalid={!!errors.name}
+                {...register('name', {
+                  onChange: (e) => {
+                    if (!dirtyFields.key) {
+                      setValue('key', deriveKey(e.target.value), { shouldValidate: true })
+                    }
+                  },
+                })}
+              />
+              <FieldError errors={[errors.name]} />
+            </Field>
+            <Field data-invalid={!!errors.key}>
+              <FieldLabel htmlFor="key">Key</FieldLabel>
+              <Input id="key" aria-invalid={!!errors.key} {...register('key')} />
+              <FieldDescription>Task prefix, e.g. ENG-123. 2–10 uppercase letters/numbers.</FieldDescription>
+              <FieldError errors={[errors.key]} />
+            </Field>
+            <Field data-invalid={!!errors.description}>
+              <FieldLabel htmlFor="description">Description (optional)</FieldLabel>
+              <Textarea id="description" aria-invalid={!!errors.description} {...register('description')} />
+              <FieldError errors={[errors.description]} />
+            </Field>
+          </FieldGroup>
+          <DialogFooter className="mt-6">
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting && <Spinner data-icon="inline-start" />}
+              Create project
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
