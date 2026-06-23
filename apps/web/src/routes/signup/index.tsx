@@ -1,7 +1,21 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { z } from 'zod'
+import { SignUpForm } from '../../features/auth/sign-up-form'
 
-export const Route = createFileRoute('/signup/')({ component: RouteComponent })
+const searchSchema = z.object({
+  redirect: z.string().optional(),
+})
+
+export const Route = createFileRoute('/signup/')({
+  validateSearch: searchSchema,
+  component: RouteComponent,
+})
 
 function RouteComponent() {
-  return <div className="p-8 text-muted-foreground">TODO: signup</div>
+  const { redirect } = Route.useSearch()
+  return (
+    <div className="flex min-h-svh items-center justify-center p-6">
+      <SignUpForm redirectTo={redirect} />
+    </div>
+  )
 }
