@@ -1,5 +1,5 @@
 import { and, eq, getTableColumns } from "drizzle-orm";
-import { projects, projectMembers } from "@cadence/db";
+import { projects, projectMembers, user } from "@cadence/db";
 import type { ProjectRole } from "@cadence/types";
 import { db } from "./client";
 import { listWorkspaceAdminIds } from "./workspaces";
@@ -54,6 +54,22 @@ export async function listProjectMemberIds(projectId: string) {
     .from(projectMembers)
     .where(eq(projectMembers.projectId, projectId));
   return rows.map((r) => r.userId);
+}
+
+// A project's explicit members with their user profile and role.
+export function listProjectMembers(projectId: string) {
+  return db
+    .select({
+      userId: projectMembers.userId,
+      role: projectMembers.role,
+      name: user.name,
+      email: user.email,
+      image: user.image,
+      joinedAt: projectMembers.createdAt,
+    })
+    .from(projectMembers)
+    .innerJoin(user, eq(projectMembers.userId, user.id))
+    .where(eq(projectMembers.projectId, projectId));
 }
 
 // Everyone who can *see* a project, per D1: its explicit members plus the workspace's admins.

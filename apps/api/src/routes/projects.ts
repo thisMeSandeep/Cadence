@@ -9,6 +9,7 @@ import {
   createProject,
   listAllProjectsInWorkspace,
   listProjectsForMember,
+  listProjectMembers,
   updateProject,
   deleteProject,
   addProjectMember,
@@ -88,6 +89,11 @@ projectRoutes.patch(
 projectRoutes.delete("/:projectId", requireProjectManage, async (c) => {
   await deleteProject(c.req.param("projectId"));
   return c.body(null, 204);
+});
+
+// List a project's members (anyone with project access).
+projectRoutes.get("/:projectId/members", requireProjectAccess, async (c) => {
+  return c.json(await listProjectMembers(c.req.param("projectId")));
 });
 
 // Add a member (lead or workspace admin). The target must already be in the workspace.
