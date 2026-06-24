@@ -34,6 +34,7 @@ export const qk = {
       relations: ["projects", projectId, "tasks", taskId, "relations"] as const,
       comments: ["projects", projectId, "tasks", taskId, "comments"] as const,
       attachments: ["projects", projectId, "tasks", taskId, "attachments"] as const,
+      activity: ["projects", projectId, "tasks", taskId, "activity"] as const,
     }),
   }),
 } as const

@@ -103,6 +103,8 @@ export function useUpdateTask(projectId: string) {
     onSettled: (_data, _error, { taskId }) => {
       queryClient.invalidateQueries({ queryKey: qk.project(projectId).tasks() })
       queryClient.invalidateQueries({ queryKey: qk.project(projectId).task(taskId).detail })
+      // Field changes are recorded as activity; refresh the feed if it's open.
+      queryClient.invalidateQueries({ queryKey: qk.project(projectId).task(taskId).activity })
     },
   })
 }

@@ -32,6 +32,10 @@ export function useMoveTask(projectId: string) {
     onError: (_error, _vars, context) => {
       context?.snapshots.forEach(([key, list]) => queryClient.setQueryData(key, list))
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: qk.project(projectId).tasks() }),
+    onSettled: (_data, _error, { taskId }) => {
+      queryClient.invalidateQueries({ queryKey: qk.project(projectId).tasks() })
+      // A status move records an activity entry; refresh the feed if it's open.
+      queryClient.invalidateQueries({ queryKey: qk.project(projectId).task(taskId).activity })
+    },
   })
 }

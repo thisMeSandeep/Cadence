@@ -17,6 +17,7 @@ import { SubTasks } from './subtasks'
 import { Relations } from './relations'
 import { Attachments } from './attachments'
 import { Comments } from './comments'
+import { ActivityFeed } from './activity'
 import { BlockedField } from './task-fields/blocked-field'
 import { Input } from '../../components/ui/input'
 import { Textarea } from '../../components/ui/textarea'
@@ -112,6 +113,7 @@ export function TaskDetail({
         />
         <Attachments projectId={projectId} taskId={task.id} />
         <Comments projectId={projectId} taskId={task.id} />
+        <ActivityFeed projectId={projectId} taskId={task.id} />
       </div>
 
       <aside className="flex flex-col gap-4">
