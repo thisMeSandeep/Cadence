@@ -8,6 +8,7 @@ import { Skeleton } from '../../components/ui/skeleton'
 import { Badge } from '../../components/ui/badge'
 import {
   Card,
+  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -91,6 +92,11 @@ export function WorkspacesHome() {
                   </div>
                   <ArrowUpRight className="size-4 shrink-0 -translate-y-0.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                 </div>
+                {w.description && (
+                  <CardDescription className="mt-3 line-clamp-2">
+                    {w.description}
+                  </CardDescription>
+                )}
               </CardHeader>
               <CardFooter>
                 <Badge variant="secondary" className="font-normal capitalize">

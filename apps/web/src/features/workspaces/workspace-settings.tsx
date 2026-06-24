@@ -8,6 +8,7 @@ import { ApiError } from '../../lib/api'
 import { useWorkspaces, useUpdateWorkspace, useDeleteWorkspace } from './queries'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
+import { Textarea } from '../../components/ui/textarea'
 import { Spinner } from '../../components/ui/spinner'
 import { Skeleton } from '../../components/ui/skeleton'
 import {
@@ -52,9 +53,10 @@ export function WorkspaceSettings({ workspaceSlug }: { workspaceSlug: string }) 
           workspaceId={ws.id}
           name={ws.name}
           slug={ws.slug}
+          description={ws.description}
         />
       ) : (
-        <ReadOnly name={ws.name} slug={ws.slug} />
+        <ReadOnly name={ws.name} slug={ws.slug} description={ws.description} />
       )}
     </div>
   )
@@ -64,10 +66,12 @@ function SettingsForm({
   workspaceId,
   name,
   slug,
+  description,
 }: {
   workspaceId: string
   name: string
   slug: string
+  description: string | null
 }) {
   const navigate = useNavigate()
   const update = useUpdateWorkspace(workspaceId)
@@ -79,7 +83,7 @@ function SettingsForm({
     formState: { errors, isDirty, isSubmitting },
   } = useForm<UpdateWorkspaceInput>({
     resolver: zodResolver(updateWorkspaceSchema),
-    defaultValues: { name, slug },
+    defaultValues: { name, slug, description: description ?? '' },
   })
 
   const onSubmit = handleSubmit(async (values) => {
@@ -129,6 +133,19 @@ function SettingsForm({
             </FieldDescription>
             <FieldError errors={[errors.slug]} />
           </Field>
+          <Field data-invalid={!!errors.description}>
+            <FieldLabel htmlFor="description">
+              Description <span className="text-muted-foreground">(optional)</span>
+            </FieldLabel>
+            <Textarea
+              id="description"
+              rows={3}
+              placeholder="What is this workspace for?"
+              aria-invalid={!!errors.description}
+              {...register('description')}
+            />
+            <FieldError errors={[errors.description]} />
+          </Field>
         </FieldGroup>
         <div className="mt-6 flex justify-end">
           <Button type="submit" disabled={!isDirty || isSubmitting}>
@@ -177,7 +194,15 @@ function SettingsForm({
   )
 }
 
-function ReadOnly({ name, slug }: { name: string; slug: string }) {
+function ReadOnly({
+  name,
+  slug,
+  description,
+}: {
+  name: string
+  slug: string
+  description: string | null
+}) {
   return (
     <div className="mt-6 rounded-lg border bg-card p-5 shadow-xs">
       <dl className="flex flex-col gap-4 text-sm">
@@ -188,6 +213,12 @@ function ReadOnly({ name, slug }: { name: string; slug: string }) {
         <div>
           <dt className="text-muted-foreground">Slug</dt>
           <dd className="mt-0.5 font-mono">/{slug}</dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">Description</dt>
+          <dd className="mt-0.5 whitespace-pre-wrap">
+            {description || <span className="text-muted-foreground">—</span>}
+          </dd>
         </div>
       </dl>
       <p className="mt-4 text-sm text-muted-foreground">

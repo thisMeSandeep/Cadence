@@ -7,12 +7,18 @@ import { db } from "./client";
 export async function createWorkspace(input: {
   name: string;
   slug: string;
+  description?: string;
   ownerId: string;
 }) {
   return db.transaction(async (tx) => {
     const [workspace] = await tx
       .insert(workspaces)
-      .values({ name: input.name, slug: input.slug, ownerId: input.ownerId })
+      .values({
+        name: input.name,
+        slug: input.slug,
+        description: input.description,
+        ownerId: input.ownerId,
+      })
       .returning();
     if (!workspace) throw new Error("Failed to create workspace");
 
@@ -110,7 +116,7 @@ export async function removeMember(workspaceId: string, userId: string) {
 
 export async function updateWorkspace(
   id: string,
-  patch: { name?: string; slug?: string },
+  patch: { name?: string; slug?: string; description?: string },
 ) {
   const [workspace] = await db
     .update(workspaces)

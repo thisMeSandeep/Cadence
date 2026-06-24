@@ -7,6 +7,7 @@ export type Workspace = {
   id: string
   name: string
   slug: string
+  description: string | null
   ownerId: string
   role: string
 }

@@ -7,6 +7,7 @@ export const workspaces = pgTable("workspaces", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
+  description: text("description"),
   // owner_id has no onDelete: a user who still owns a workspace can't be deleted until
   // ownership is transferred (transfer flow is not built yet — see note in the plan).
   ownerId: text("owner_id")

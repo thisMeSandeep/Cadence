@@ -10,11 +10,13 @@ const slug = z
 export const createWorkspaceSchema = z.object({
   name: z.string().min(1).max(100),
   slug,
+  description: z.string().max(2000).optional(),
 });
 
 export const updateWorkspaceSchema = z.object({
   name: z.string().min(1).max(100).optional(),
   slug: slug.optional(),
+  description: z.string().max(2000).optional(),
 });
 
 export const updateMemberRoleSchema = z.object({
