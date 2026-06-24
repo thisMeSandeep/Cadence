@@ -4,6 +4,7 @@ import {
   createSprint,
   listSprints,
   getSprintInProject,
+  getOtherActiveSprint,
   updateSprintInProject,
   deleteSprintInProject,
 } from "../db/sprints";
@@ -89,7 +90,15 @@ sprintRoutes.patch(
     const before = await getSprintInProject(project.id, sprintId);
     if (!before) throw new HttpError(404, "Sprint not found");
 
-    const sprint = await updateSprintInProject(project.id, sprintId, c.req.valid("json"));
+    // One active sprint per project: reject starting a second one (D-convention).
+    const patch = c.req.valid("json");
+    if (patch.status === "active" && before.status !== "active") {
+      if (await getOtherActiveSprint(project.id, sprintId)) {
+        throw new HttpError(409, "Another sprint is already active");
+      }
+    }
+
+    const sprint = await updateSprintInProject(project.id, sprintId, patch);
     if (!sprint) throw new HttpError(404, "Sprint not found");
 
     // Notify the whole project when a sprint is started (transitions into "active").

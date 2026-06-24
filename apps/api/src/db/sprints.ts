@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { sprints } from "@cadence/db";
 import type { CreateSprintInput, UpdateSprintInput } from "@cadence/types";
 import { db } from "./client";
@@ -14,6 +14,23 @@ export async function createSprint(projectId: string, input: CreateSprintInput) 
 
 export function listSprints(projectId: string) {
   return db.select().from(sprints).where(eq(sprints.projectId, projectId));
+}
+
+// Another active sprint in this project, excluding the given one (the "one active
+// sprint" convention). Used to reject starting a second active sprint.
+export async function getOtherActiveSprint(projectId: string, exceptSprintId: string) {
+  const [sprint] = await db
+    .select()
+    .from(sprints)
+    .where(
+      and(
+        eq(sprints.projectId, projectId),
+        eq(sprints.status, "active"),
+        ne(sprints.id, exceptSprintId),
+      ),
+    )
+    .limit(1);
+  return sprint;
 }
 
 export async function getSprintInProject(projectId: string, sprintId: string) {
