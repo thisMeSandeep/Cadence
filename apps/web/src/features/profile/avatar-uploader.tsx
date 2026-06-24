@@ -97,7 +97,9 @@ export function AvatarUploader({
             <Camera data-icon="inline-start" />
             Change photo
           </Button>
-          <p className="mt-1.5 text-xs text-muted-foreground">JPG or PNG, up to 2 MB.</p>
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            JPG or PNG, up to 2 MB.
+          </p>
         </div>
       )}
       <input

@@ -9,12 +9,34 @@ const configured = Boolean(
   env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET,
 );
 
+// Credentials passed explicitly on every upload/destroy call. We don't rely on the
+// SDK's global singleton config: under `bun --hot` app modules are re-evaluated while
+// the cloudinary dependency keeps its own (possibly stale) singleton, so the global
+// config set at init isn't reliably seen at request time and the request goes out
+// unsigned ("Upload preset must be specified"). Passing creds per-call always signs.
+const credentials = {
+  cloud_name: env.CLOUDINARY_CLOUD_NAME,
+  api_key: env.CLOUDINARY_API_KEY,
+  api_secret: env.CLOUDINARY_API_SECRET,
+};
+
 if (configured) {
-  cloudinary.config({
-    cloud_name: env.CLOUDINARY_CLOUD_NAME,
-    api_key: env.CLOUDINARY_API_KEY,
-    api_secret: env.CLOUDINARY_API_SECRET,
-  });
+  cloudinary.config(credentials);
+  logger.info("Cloudinary configured (signed uploads enabled)");
+} else if (env.CLOUDINARY_CLOUD_NAME || env.CLOUDINARY_API_KEY || env.CLOUDINARY_API_SECRET) {
+  // Partial config: some keys set but not all. A signed upload can't be built, and
+  // Cloudinary rejects the unsigned request with "Upload preset must be specified".
+  // Log which keys are missing (presence only, never values) so it's obvious.
+  logger.warn(
+    {
+      cloudName: Boolean(env.CLOUDINARY_CLOUD_NAME),
+      apiKey: Boolean(env.CLOUDINARY_API_KEY),
+      apiSecret: Boolean(env.CLOUDINARY_API_SECRET),
+    },
+    "Cloudinary only partially configured — uploads will fail. Set all three keys and restart.",
+  );
+} else {
+  logger.info("Cloudinary not configured — uploads return stub URLs");
 }
 
 // All attachments live under a dedicated, predictable tree:
@@ -41,6 +63,7 @@ export async function uploadAvatar(opts: {
     (resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
         {
+          ...credentials,
           folder,
           public_id: opts.userId,
           overwrite: true,
@@ -80,7 +103,7 @@ export async function uploadAttachment(opts: {
   // resource_type "auto" lets Cloudinary handle images, video, and raw files alike.
   const result = await new Promise<{ secure_url: string; public_id: string }>((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder, resource_type: "auto", use_filename: true, unique_filename: true },
+      { ...credentials, folder, resource_type: "auto", use_filename: true, unique_filename: true },
       (error, res) => {
         if (error || !res) reject(error ?? new Error("Upload failed"));
         else resolve(res);
@@ -101,5 +124,8 @@ function resourceTypeFromUrl(url: string): "image" | "video" | "raw" {
 
 export async function deleteAttachment(publicId: string, url: string) {
   if (!configured || !publicId) return;
-  await cloudinary.uploader.destroy(publicId, { resource_type: resourceTypeFromUrl(url) });
+  await cloudinary.uploader.destroy(publicId, {
+    ...credentials,
+    resource_type: resourceTypeFromUrl(url),
+  });
 }
