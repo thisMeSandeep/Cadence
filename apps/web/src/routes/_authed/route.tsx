@@ -1,5 +1,6 @@
 import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
 import { sessionQueryOptions } from '../../hooks/use-session'
+import { useEventStream } from '../../hooks/use-event-stream'
 import { AppShell } from '../../components/app-shell'
 
 export const Route = createFileRoute('/_authed')({
@@ -15,6 +16,8 @@ export const Route = createFileRoute('/_authed')({
 })
 
 function Layout() {
+  // One SSE connection for the whole authed app; unmounts (and closes) on sign-out.
+  useEventStream()
   return (
     <AppShell>
       <Outlet />
