@@ -26,6 +26,9 @@ export type Task = {
   blockerNote: string | null
   createdAt: string
   updatedAt: string
+  // Sub-task roll-up, supplied by the list endpoints (not the detail endpoint).
+  subTaskTotal?: number
+  subTaskDone?: number
 }
 
 function queryString(filters?: TaskFilter) {

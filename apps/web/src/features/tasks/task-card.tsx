@@ -1,4 +1,4 @@
-import { TriangleAlert } from 'lucide-react'
+import { CheckSquare, TriangleAlert } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import type { Task } from './hooks'
 import { PriorityBadge, SizeBadge } from './badges'
@@ -46,6 +46,12 @@ export function TaskCard({
             <TriangleAlert className="size-3" />
             Blocked
           </Badge>
+        )}
+        {(task.subTaskTotal ?? 0) > 0 && (
+          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <CheckSquare className="size-3" />
+            {task.subTaskDone ?? 0}/{task.subTaskTotal}
+          </span>
         )}
       </div>
     </div>

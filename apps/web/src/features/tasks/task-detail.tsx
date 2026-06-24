@@ -13,6 +13,7 @@ import { ApiError } from '../../lib/api'
 import { useResolvedProject } from '../projects/queries'
 import { useProjectMembers } from '../projects/team-queries'
 import { useTask, useUpdateTask } from './hooks'
+import { SubTasks } from './subtasks'
 import { BlockedField } from './task-fields/blocked-field'
 import { Input } from '../../components/ui/input'
 import { Textarea } from '../../components/ui/textarea'
@@ -99,6 +100,7 @@ export function TaskDetail({
             className="min-h-32"
           />
         </Field>
+        <SubTasks projectId={projectId} taskId={task.id} />
       </div>
 
       <aside className="flex flex-col gap-4">

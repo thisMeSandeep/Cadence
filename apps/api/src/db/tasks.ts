@@ -1,7 +1,23 @@
-import { and, eq, ne, gte, lte, lt, isNull, isNotNull, getTableColumns } from "drizzle-orm";
-import { tasks, projects, workspaces } from "@cadence/db";
+import { and, eq, ne, gte, lte, lt, isNull, isNotNull, sql, getTableColumns } from "drizzle-orm";
+import { tasks, projects, workspaces, subTasks } from "@cadence/db";
 import type { CreateTaskInput, UpdateTaskInput, TaskFilter } from "@cadence/types";
 import { db } from "./client";
+
+// Sub-task roll-up per task. A grouped subquery we left-join, not a correlated
+// subquery: sub_tasks also has an `id` column, so a correlated `where task_id = id`
+// collides on the shared name. ::int because postgres count() is a bigint (string).
+const subTaskCounts = db
+  .select({
+    taskId: subTasks.taskId,
+    total: sql<number>`count(*)::int`.as("sub_task_total"),
+    done: sql<number>`count(*) filter (where ${subTasks.isDone})::int`.as("sub_task_done"),
+  })
+  .from(subTasks)
+  .groupBy(subTasks.taskId)
+  .as("sub_task_counts");
+
+const subTaskTotal = sql<number>`coalesce(${subTaskCounts.total}, 0)`;
+const subTaskDone = sql<number>`coalesce(${subTaskCounts.done}, 0)`;
 
 // Every task assigned to the user, across all projects, with the project + the
 // workspace slug so the UI can group them and link to each task in context.
@@ -10,6 +26,8 @@ export function listTasksAssignedTo(userId: string) {
   return db
     .select({
       ...getTableColumns(tasks),
+      subTaskTotal,
+      subTaskDone,
       projectKey: projects.key,
       projectName: projects.name,
       workspaceSlug: workspaces.slug,
@@ -17,6 +35,7 @@ export function listTasksAssignedTo(userId: string) {
     .from(tasks)
     .innerJoin(projects, eq(tasks.projectId, projects.id))
     .innerJoin(workspaces, eq(projects.workspaceId, workspaces.id))
+    .leftJoin(subTaskCounts, eq(subTaskCounts.taskId, tasks.id))
     .where(eq(tasks.assigneeId, userId));
 }
 
@@ -40,7 +59,11 @@ export function listTasks(projectId: string, filter: TaskFilter) {
   if (filter.status) conditions.push(eq(tasks.status, filter.status));
   if (filter.priority) conditions.push(eq(tasks.priority, filter.priority));
   if (filter.sprintId) conditions.push(eq(tasks.sprintId, filter.sprintId));
-  return db.select().from(tasks).where(and(...conditions));
+  return db
+    .select({ ...getTableColumns(tasks), subTaskTotal, subTaskDone })
+    .from(tasks)
+    .leftJoin(subTaskCounts, eq(subTaskCounts.taskId, tasks.id))
+    .where(and(...conditions));
 }
 
 export async function getTaskInProject(projectId: string, taskId: string) {
