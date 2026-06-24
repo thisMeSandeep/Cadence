@@ -14,6 +14,7 @@ import { useResolvedProject } from '../projects/queries'
 import { useProjectMembers } from '../projects/team-queries'
 import { useTask, useUpdateTask } from './hooks'
 import { SubTasks } from './subtasks'
+import { Attachments } from './attachments'
 import { Comments } from './comments'
 import { BlockedField } from './task-fields/blocked-field'
 import { Input } from '../../components/ui/input'
@@ -102,6 +103,7 @@ export function TaskDetail({
           />
         </Field>
         <SubTasks projectId={projectId} taskId={task.id} />
+        <Attachments projectId={projectId} taskId={task.id} />
         <Comments projectId={projectId} taskId={task.id} />
       </div>
 

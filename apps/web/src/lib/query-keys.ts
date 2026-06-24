@@ -33,6 +33,7 @@ export const qk = {
       subtasks: ["projects", projectId, "tasks", taskId, "subtasks"] as const,
       relations: ["projects", projectId, "tasks", taskId, "relations"] as const,
       comments: ["projects", projectId, "tasks", taskId, "comments"] as const,
+      attachments: ["projects", projectId, "tasks", taskId, "attachments"] as const,
     }),
   }),
 } as const

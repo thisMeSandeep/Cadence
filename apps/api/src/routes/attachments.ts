@@ -66,7 +66,7 @@ attachmentRoutes.delete("/:attachmentId", requireProjectWrite, async (c) => {
   const isLead = c.get("projectRole") === "lead";
   if (!isUploader && !isLead) throw new HttpError(403, "Forbidden");
 
-  await removeStoredFile(existing.publicId);
+  await removeStoredFile(existing.publicId, existing.url);
   await deleteAttachment(task.id, existing.id);
   return c.body(null, 204);
 });

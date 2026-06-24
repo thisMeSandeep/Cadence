@@ -57,7 +57,14 @@ export async function uploadAttachment(opts: {
   return { url: result.secure_url, publicId: result.public_id };
 }
 
-export async function deleteAttachment(publicId: string) {
+// Cloudinary's destroy needs the concrete resource type ("auto" is upload-only).
+// We didn't persist it, but the secure_url embeds it: /<type>/upload/...
+function resourceTypeFromUrl(url: string): "image" | "video" | "raw" {
+  const match = /\/(image|video|raw)\/upload\//.exec(url);
+  return (match?.[1] as "image" | "video" | "raw") ?? "image";
+}
+
+export async function deleteAttachment(publicId: string, url: string) {
   if (!configured || !publicId) return;
-  await cloudinary.uploader.destroy(publicId, { resource_type: "auto" });
+  await cloudinary.uploader.destroy(publicId, { resource_type: resourceTypeFromUrl(url) });
 }
