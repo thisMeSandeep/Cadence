@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
-import { Plus, X } from 'lucide-react'
+import { useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { ArrowUpDown, Filter, LayoutGrid, Plus, X } from "lucide-react";
 import {
   DndContext,
   DragOverlay,
@@ -11,40 +11,49 @@ import {
   useSensors,
   type DragEndEvent,
   type DragStartEvent,
-} from '@dnd-kit/core'
-import type { Priority, TaskStatus } from '@cadence/types'
-import { useResolvedProject } from '../projects/queries'
-import { useProjectMembers } from '../projects/team-queries'
-import { useTasks } from '../tasks/hooks'
-import type { Task } from '../tasks/hooks'
-import { TaskCard, type TaskAssignee } from '../tasks/task-card'
-import { CreateTaskDialog } from '../tasks/create-task-dialog'
-import { BoardColumn } from './column'
-import { useMoveTask } from './use-move-task'
-import { EmptyState } from '../../components/empty-state'
-import { Button } from '../../components/ui/button'
-import { Skeleton } from '../../components/ui/skeleton'
+} from "@dnd-kit/core";
+import type { Priority, TaskStatus } from "@cadence/types";
+import { useResolvedProject } from "../projects/queries";
+import { useProjectMembers } from "../projects/team-queries";
+import { useTasks } from "../tasks/hooks";
+import type { Task } from "../tasks/hooks";
+import { TaskCard, type TaskAssignee } from "../tasks/task-card";
+import { CreateTaskDialog } from "../tasks/create-task-dialog";
+import { BoardColumn } from "./column";
+import { useMoveTask } from "./use-move-task";
+import { EmptyState } from "../../components/empty-state";
+import { Button } from "../../components/ui/button";
+import { Skeleton } from "../../components/ui/skeleton";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../../components/ui/select'
+} from "../../components/ui/select";
 
-export type BoardFilters = { assigneeId?: string; priority?: Priority; sprintId?: string }
+export type BoardFilters = {
+  assigneeId?: string;
+  priority?: Priority;
+  sprintId?: string;
+};
 
 const COLUMNS: { status: TaskStatus; label: string }[] = [
-  { status: 'backlog', label: 'Backlog' },
-  { status: 'todo', label: 'To do' },
-  { status: 'in_progress', label: 'In progress' },
-  { status: 'in_review', label: 'In review' },
-  { status: 'done', label: 'Done' },
-]
+  { status: "backlog", label: "Backlog" },
+  { status: "todo", label: "To do" },
+  { status: "in_progress", label: "In progress" },
+  { status: "in_review", label: "In review" },
+  { status: "done", label: "Done" },
+];
 
-const PRIORITY_RANK: Record<Priority, number> = { critical: 0, high: 1, medium: 2, low: 3 }
-const PRIORITIES: Priority[] = ['critical', 'high', 'medium', 'low']
-const ALL = 'all' // Select sentinel — Radix items can't have empty values.
+const PRIORITY_RANK: Record<Priority, number> = {
+  critical: 0,
+  high: 1,
+  medium: 2,
+  low: 3,
+};
+const PRIORITIES: Priority[] = ["critical", "high", "medium", "low"];
+const ALL = "all"; // Select sentinel — Radix items can't have empty values.
 
 // Group tasks by status, ordered within a column by priority then creation.
 function groupByStatus(tasks: Task[]) {
@@ -54,16 +63,16 @@ function groupByStatus(tasks: Task[]) {
     in_progress: [],
     in_review: [],
     done: [],
-  }
-  for (const task of tasks) groups[task.status].push(task)
+  };
+  for (const task of tasks) groups[task.status].push(task);
   for (const status of Object.keys(groups) as TaskStatus[]) {
     groups[status].sort(
       (a, b) =>
         PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] ||
         a.createdAt.localeCompare(b.createdAt),
-    )
+    );
   }
-  return groups
+  return groups;
 }
 
 export function Board({
@@ -72,105 +81,138 @@ export function Board({
   filters,
   onFiltersChange,
 }: {
-  workspaceSlug: string
-  projectKey: string
-  filters: BoardFilters
-  onFiltersChange: (next: Partial<BoardFilters>) => void
+  workspaceSlug: string;
+  projectKey: string;
+  filters: BoardFilters;
+  onFiltersChange: (next: Partial<BoardFilters>) => void;
 }) {
-  const { project, isPending } = useResolvedProject(workspaceSlug, projectKey)
-  const projectId = project?.id ?? ''
-  const { data: members } = useProjectMembers(projectId)
-  const { data: tasks, isPending: tasksPending } = useTasks(projectId, filters)
+  const { project, isPending } = useResolvedProject(workspaceSlug, projectKey);
+  const projectId = project?.id ?? "";
+  const { data: members } = useProjectMembers(projectId);
+  const { data: tasks, isPending: tasksPending } = useTasks(projectId, filters);
 
   const assignees = useMemo(() => {
-    const map = new Map<string, TaskAssignee>()
-    members?.forEach((m) => map.set(m.userId, { name: m.name, image: m.image }))
-    return map
-  }, [members])
+    const map = new Map<string, TaskAssignee>();
+    members?.forEach((m) =>
+      map.set(m.userId, { name: m.name, image: m.image }),
+    );
+    return map;
+  }, [members]);
 
-  const groups = useMemo(() => groupByStatus(tasks ?? []), [tasks])
+  const groups = useMemo(() => groupByStatus(tasks ?? []), [tasks]);
 
-  const move = useMoveTask(projectId)
-  const navigate = useNavigate()
+  const move = useMoveTask(projectId);
+  const navigate = useNavigate();
   const openTask = (taskId: string) =>
-    navigate({ to: '/$workspaceSlug/$projectKey/tasks/$taskId', params: { workspaceSlug, projectKey, taskId } })
-  const [activeId, setActiveId] = useState<string | null>(null)
+    navigate({
+      to: "/$workspaceSlug/$projectKey/tasks/$taskId",
+      params: { workspaceSlug, projectKey, taskId },
+    });
+  const [activeId, setActiveId] = useState<string | null>(null);
   // Pointer needs a small drag threshold so clicks still work; keyboard sensor
   // makes the board operable without a mouse.
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor),
-  )
+  );
 
   function onDragStart(event: DragStartEvent) {
-    setActiveId(String(event.active.id))
+    setActiveId(String(event.active.id));
   }
 
   function onDragEnd(event: DragEndEvent) {
-    setActiveId(null)
-    const { active, over } = event
-    if (!over) return
-    const taskId = String(active.id)
-    const newStatus = over.id as TaskStatus // only columns are droppable
-    const task = tasks?.find((t) => t.id === taskId)
-    if (!task || task.status === newStatus) return
-    move.mutate({ taskId, status: newStatus })
+    setActiveId(null);
+    const { active, over } = event;
+    if (!over) return;
+    const taskId = String(active.id);
+    const newStatus = over.id as TaskStatus; // only columns are droppable
+    const task = tasks?.find((t) => t.id === taskId);
+    if (!task || task.status === newStatus) return;
+    move.mutate({ taskId, status: newStatus });
   }
 
-  const activeTask = tasks?.find((t) => t.id === activeId)
+  const activeTask = tasks?.find((t) => t.id === activeId);
 
   if (isPending) {
-    return <Skeleton className="m-6 h-64" />
+    return <Skeleton className="m-6 h-64" />;
   }
   if (!project) {
-    return <p className="p-6 text-sm text-muted-foreground">Project not found.</p>
+    return (
+      <p className="p-6 text-sm text-muted-foreground">Project not found.</p>
+    );
   }
 
-  const hasFilters = Boolean(filters.assigneeId || filters.priority || filters.sprintId)
-  const total = tasks?.length ?? 0
+  const hasFilters = Boolean(
+    filters.assigneeId || filters.priority || filters.sprintId,
+  );
+  const total = tasks?.length ?? 0;
 
   return (
-    <div className="flex flex-col gap-4 p-6">
-      <div className="flex items-center gap-2">
-        <Select
-          value={filters.priority ?? ALL}
-          onValueChange={(v) => onFiltersChange({ priority: v === ALL ? undefined : (v as Priority) })}
-        >
-          <SelectTrigger size="sm" className="w-36 capitalize">
-            <SelectValue placeholder="Priority" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>All priorities</SelectItem>
-            {PRIORITIES.map((p) => (
-              <SelectItem key={p} value={p} className="capitalize">
-                {p}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+    <div className="flex min-h-full flex-col gap-5 p-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" size="sm" className="gap-2">
+          <LayoutGrid data-icon="inline-start" />
+          Board
+        </Button>
+        <div className="hidden h-5 w-px bg-border sm:block" />
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Filter className="size-4" />
+          <Select
+            value={filters.priority ?? ALL}
+            onValueChange={(v) =>
+              onFiltersChange({
+                priority: v === ALL ? undefined : (v as Priority),
+              })
+            }
+          >
+            <SelectTrigger size="sm" className="w-36 capitalize">
+              <SelectValue placeholder="Priority" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All priorities</SelectItem>
+              {PRIORITIES.map((p) => (
+                <SelectItem key={p} value={p} className="capitalize">
+                  {p}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        <Select
-          value={filters.assigneeId ?? ALL}
-          onValueChange={(v) => onFiltersChange({ assigneeId: v === ALL ? undefined : v })}
-        >
-          <SelectTrigger size="sm" className="w-44">
-            <SelectValue placeholder="Assignee" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>All assignees</SelectItem>
-            {members?.map((m) => (
-              <SelectItem key={m.userId} value={m.userId}>
-                {m.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          <Select
+            value={filters.assigneeId ?? ALL}
+            onValueChange={(v) =>
+              onFiltersChange({ assigneeId: v === ALL ? undefined : v })
+            }
+          >
+            <SelectTrigger size="sm" className="w-44">
+              <SelectValue placeholder="Assignee" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All assignees</SelectItem>
+              {members?.map((m) => (
+                <SelectItem key={m.userId} value={m.userId}>
+                  {m.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <Button variant="ghost" size="sm" className="text-muted-foreground">
+          <ArrowUpDown data-icon="inline-start" />
+          Sort
+        </Button>
 
         {hasFilters && (
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => onFiltersChange({ assigneeId: undefined, priority: undefined, sprintId: undefined })}
+            onClick={() =>
+              onFiltersChange({
+                assigneeId: undefined,
+                priority: undefined,
+                sprintId: undefined,
+              })
+            }
           >
             <X data-icon="inline-start" />
             Clear
@@ -178,7 +220,7 @@ export function Board({
         )}
         <div className="flex-1" />
         <CreateTaskDialog projectId={projectId}>
-          <Button size="sm">
+          <Button size="sm" className="shadow-xs">
             <Plus data-icon="inline-start" />
             New task
           </Button>
@@ -211,7 +253,7 @@ export function Board({
           onDragEnd={onDragEnd}
           onDragCancel={() => setActiveId(null)}
         >
-          <div className="flex gap-4 overflow-x-auto pb-4">
+          <div className="flex gap-3 overflow-x-auto pb-4">
             {COLUMNS.map((col) => (
               <BoardColumn
                 key={col.status}
@@ -227,7 +269,11 @@ export function Board({
             {activeTask && (
               <TaskCard
                 task={activeTask}
-                assignee={activeTask.assigneeId ? assignees.get(activeTask.assigneeId) : undefined}
+                assignee={
+                  activeTask.assigneeId
+                    ? assignees.get(activeTask.assigneeId)
+                    : undefined
+                }
                 className="rotate-1 shadow-sm"
               />
             )}
@@ -235,5 +281,5 @@ export function Board({
         </DndContext>
       )}
     </div>
-  )
+  );
 }
