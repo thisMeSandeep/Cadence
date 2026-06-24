@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { WorkspaceRole } from '@cadence/types'
@@ -14,7 +15,7 @@ import {
   useWorkspaceMembers,
 } from './queries'
 import { InviteMemberDialog } from './invite-member-dialog'
-import { Avatar, AvatarFallback } from '../../components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '../../components/ui/avatar'
 import { Badge } from '../../components/ui/badge'
 import { Button } from '../../components/ui/button'
 import { Skeleton } from '../../components/ui/skeleton'
@@ -148,15 +149,20 @@ function MemberRow({
   return (
     <TableRow>
       <TableCell>
-        <div className="flex items-center gap-3">
+        <Link
+          to="/u/$userId"
+          params={{ userId: member.userId }}
+          className="-m-1 flex items-center gap-3 rounded-md p-1 transition-colors hover:bg-muted"
+        >
           <Avatar className="size-8">
+            {member.image && <AvatarImage src={member.image} alt="" />}
             <AvatarFallback>{initials(member.name || member.email)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
             <div className="truncate font-medium">{member.name}</div>
             <div className="truncate text-xs text-muted-foreground">{member.email}</div>
           </div>
-        </div>
+        </Link>
       </TableCell>
       <TableCell>
         {isOwner ? (

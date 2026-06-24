@@ -1,5 +1,6 @@
 // Package entry: shared Zod schemas and the types inferred from them.
 export * from "./enums";
+export * from "./user";
 export * from "./workspace";
 export * from "./invitation";
 export * from "./project";

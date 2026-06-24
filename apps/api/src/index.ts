@@ -26,6 +26,7 @@ import { attachmentRoutes } from "./routes/attachments";
 import { notificationRoutes } from "./routes/notifications";
 import { eventsRoutes } from "./routes/events";
 import { aiRoutes } from "./routes/ai";
+import { meRoutes, userRoutes } from "./routes/profile";
 import { startDueDateSweeps } from "./notifications/schedule";
 
 const app = new Hono<{ Variables: AppVariables }>();
@@ -51,9 +52,6 @@ app.get("/health/db", async (c) => {
   }
 });
 
-// A guarded route, used to confirm auth works. Real protected routes follow this pattern.
-app.get("/me", requireAuth, (c) => c.json({ user: c.get("user") }));
-
 // Tasks assigned to the current user across every project (the My Tasks view).
 app.get("/me/tasks", requireAuth, async (c) => {
   return c.json(await listTasksAssignedTo(getUser(c).id));
@@ -70,6 +68,8 @@ app.route("/projects/:projectId/tasks/:taskId/subtasks", subTaskRoutes);
 app.route("/projects/:projectId/tasks/:taskId/relations", relationRoutes);
 app.route("/projects/:projectId/tasks/:taskId/comments", commentRoutes);
 app.route("/projects/:projectId/tasks/:taskId/attachments", attachmentRoutes);
+app.route("/me", meRoutes);
+app.route("/users", userRoutes);
 app.route("/notifications", notificationRoutes);
 app.route("/events", eventsRoutes);
 app.route("/ai", aiRoutes);

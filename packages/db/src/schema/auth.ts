@@ -7,6 +7,14 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
+  // Profile fields (status enum + validation live in packages/types/src/user.ts).
+  status: text("status"),
+  statusMessage: text("status_message"),
+  statusClearAt: timestamp("status_clear_at"),
+  bio: text("bio"),
+  jobTitle: text("job_title"),
+  pronouns: text("pronouns"),
+  location: text("location"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()

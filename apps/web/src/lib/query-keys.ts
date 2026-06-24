@@ -9,6 +9,8 @@ type TaskFilters = Record<string, unknown>
 export const qk = {
   me: ["me"] as const,
   myTasks: ["me", "tasks"] as const,
+  profile: ["profile", "me"] as const,
+  userProfile: (userId: string) => ["profile", userId] as const,
   notifications: ["notifications"] as const,
   workspaces: ["workspaces"] as const,
 

@@ -16,8 +16,10 @@ import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedWorkspaceSlugRouteRouteImport } from './routes/_authed/$workspaceSlug/route'
 import { Route as InviteTokenIndexRouteImport } from './routes/invite/$token/index'
 import { Route as AuthedMyTasksIndexRouteImport } from './routes/_authed/my-tasks/index'
+import { Route as AuthedAccountIndexRouteImport } from './routes/_authed/account/index'
 import { Route as AuthedWorkspaceSlugIndexRouteImport } from './routes/_authed/$workspaceSlug/index'
 import { Route as AuthedWorkspaceSlugProjectKeyRouteRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/route'
+import { Route as AuthedUUserIdIndexRouteImport } from './routes/_authed/u/$userId/index'
 import { Route as AuthedWorkspaceSlugSettingsIndexRouteImport } from './routes/_authed/$workspaceSlug/settings/index'
 import { Route as AuthedWorkspaceSlugMembersIndexRouteImport } from './routes/_authed/$workspaceSlug/members/index'
 import { Route as AuthedWorkspaceSlugProjectKeyIndexRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/index'
@@ -64,6 +66,11 @@ const AuthedMyTasksIndexRoute = AuthedMyTasksIndexRouteImport.update({
   path: '/my-tasks/',
   getParentRoute: () => AuthedRouteRoute,
 } as any)
+const AuthedAccountIndexRoute = AuthedAccountIndexRouteImport.update({
+  id: '/account/',
+  path: '/account/',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
 const AuthedWorkspaceSlugIndexRoute =
   AuthedWorkspaceSlugIndexRouteImport.update({
     id: '/',
@@ -76,6 +83,11 @@ const AuthedWorkspaceSlugProjectKeyRouteRoute =
     path: '/$projectKey',
     getParentRoute: () => AuthedWorkspaceSlugRouteRoute,
   } as any)
+const AuthedUUserIdIndexRoute = AuthedUUserIdIndexRouteImport.update({
+  id: '/u/$userId/',
+  path: '/u/$userId/',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
 const AuthedWorkspaceSlugSettingsIndexRoute =
   AuthedWorkspaceSlugSettingsIndexRouteImport.update({
     id: '/settings/',
@@ -144,11 +156,13 @@ export interface FileRoutesByFullPath {
   '/signup/': typeof SignupIndexRoute
   '/$workspaceSlug/$projectKey': typeof AuthedWorkspaceSlugProjectKeyRouteRouteWithChildren
   '/$workspaceSlug/': typeof AuthedWorkspaceSlugIndexRoute
+  '/account/': typeof AuthedAccountIndexRoute
   '/my-tasks/': typeof AuthedMyTasksIndexRoute
   '/invite/$token/': typeof InviteTokenIndexRoute
   '/$workspaceSlug/$projectKey/': typeof AuthedWorkspaceSlugProjectKeyIndexRoute
   '/$workspaceSlug/members/': typeof AuthedWorkspaceSlugMembersIndexRoute
   '/$workspaceSlug/settings/': typeof AuthedWorkspaceSlugSettingsIndexRoute
+  '/u/$userId/': typeof AuthedUUserIdIndexRoute
   '/$workspaceSlug/$projectKey/backlog/': typeof AuthedWorkspaceSlugProjectKeyBacklogIndexRoute
   '/$workspaceSlug/$projectKey/board/': typeof AuthedWorkspaceSlugProjectKeyBoardIndexRoute
   '/$workspaceSlug/$projectKey/list/': typeof AuthedWorkspaceSlugProjectKeyListIndexRoute
@@ -162,11 +176,13 @@ export interface FileRoutesByTo {
   '/login': typeof LoginIndexRoute
   '/signup': typeof SignupIndexRoute
   '/$workspaceSlug': typeof AuthedWorkspaceSlugIndexRoute
+  '/account': typeof AuthedAccountIndexRoute
   '/my-tasks': typeof AuthedMyTasksIndexRoute
   '/invite/$token': typeof InviteTokenIndexRoute
   '/$workspaceSlug/$projectKey': typeof AuthedWorkspaceSlugProjectKeyIndexRoute
   '/$workspaceSlug/members': typeof AuthedWorkspaceSlugMembersIndexRoute
   '/$workspaceSlug/settings': typeof AuthedWorkspaceSlugSettingsIndexRoute
+  '/u/$userId': typeof AuthedUUserIdIndexRoute
   '/$workspaceSlug/$projectKey/backlog': typeof AuthedWorkspaceSlugProjectKeyBacklogIndexRoute
   '/$workspaceSlug/$projectKey/board': typeof AuthedWorkspaceSlugProjectKeyBoardIndexRoute
   '/$workspaceSlug/$projectKey/list': typeof AuthedWorkspaceSlugProjectKeyListIndexRoute
@@ -184,11 +200,13 @@ export interface FileRoutesById {
   '/signup/': typeof SignupIndexRoute
   '/_authed/$workspaceSlug/$projectKey': typeof AuthedWorkspaceSlugProjectKeyRouteRouteWithChildren
   '/_authed/$workspaceSlug/': typeof AuthedWorkspaceSlugIndexRoute
+  '/_authed/account/': typeof AuthedAccountIndexRoute
   '/_authed/my-tasks/': typeof AuthedMyTasksIndexRoute
   '/invite/$token/': typeof InviteTokenIndexRoute
   '/_authed/$workspaceSlug/$projectKey/': typeof AuthedWorkspaceSlugProjectKeyIndexRoute
   '/_authed/$workspaceSlug/members/': typeof AuthedWorkspaceSlugMembersIndexRoute
   '/_authed/$workspaceSlug/settings/': typeof AuthedWorkspaceSlugSettingsIndexRoute
+  '/_authed/u/$userId/': typeof AuthedUUserIdIndexRoute
   '/_authed/$workspaceSlug/$projectKey/backlog/': typeof AuthedWorkspaceSlugProjectKeyBacklogIndexRoute
   '/_authed/$workspaceSlug/$projectKey/board/': typeof AuthedWorkspaceSlugProjectKeyBoardIndexRoute
   '/_authed/$workspaceSlug/$projectKey/list/': typeof AuthedWorkspaceSlugProjectKeyListIndexRoute
@@ -206,11 +224,13 @@ export interface FileRouteTypes {
     | '/signup/'
     | '/$workspaceSlug/$projectKey'
     | '/$workspaceSlug/'
+    | '/account/'
     | '/my-tasks/'
     | '/invite/$token/'
     | '/$workspaceSlug/$projectKey/'
     | '/$workspaceSlug/members/'
     | '/$workspaceSlug/settings/'
+    | '/u/$userId/'
     | '/$workspaceSlug/$projectKey/backlog/'
     | '/$workspaceSlug/$projectKey/board/'
     | '/$workspaceSlug/$projectKey/list/'
@@ -224,11 +244,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/$workspaceSlug'
+    | '/account'
     | '/my-tasks'
     | '/invite/$token'
     | '/$workspaceSlug/$projectKey'
     | '/$workspaceSlug/members'
     | '/$workspaceSlug/settings'
+    | '/u/$userId'
     | '/$workspaceSlug/$projectKey/backlog'
     | '/$workspaceSlug/$projectKey/board'
     | '/$workspaceSlug/$projectKey/list'
@@ -245,11 +267,13 @@ export interface FileRouteTypes {
     | '/signup/'
     | '/_authed/$workspaceSlug/$projectKey'
     | '/_authed/$workspaceSlug/'
+    | '/_authed/account/'
     | '/_authed/my-tasks/'
     | '/invite/$token/'
     | '/_authed/$workspaceSlug/$projectKey/'
     | '/_authed/$workspaceSlug/members/'
     | '/_authed/$workspaceSlug/settings/'
+    | '/_authed/u/$userId/'
     | '/_authed/$workspaceSlug/$projectKey/backlog/'
     | '/_authed/$workspaceSlug/$projectKey/board/'
     | '/_authed/$workspaceSlug/$projectKey/list/'
@@ -317,6 +341,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedMyTasksIndexRouteImport
       parentRoute: typeof AuthedRouteRoute
     }
+    '/_authed/account/': {
+      id: '/_authed/account/'
+      path: '/account'
+      fullPath: '/account/'
+      preLoaderRoute: typeof AuthedAccountIndexRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
     '/_authed/$workspaceSlug/': {
       id: '/_authed/$workspaceSlug/'
       path: '/'
@@ -330,6 +361,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$workspaceSlug/$projectKey'
       preLoaderRoute: typeof AuthedWorkspaceSlugProjectKeyRouteRouteImport
       parentRoute: typeof AuthedWorkspaceSlugRouteRoute
+    }
+    '/_authed/u/$userId/': {
+      id: '/_authed/u/$userId/'
+      path: '/u/$userId'
+      fullPath: '/u/$userId/'
+      preLoaderRoute: typeof AuthedUUserIdIndexRouteImport
+      parentRoute: typeof AuthedRouteRoute
     }
     '/_authed/$workspaceSlug/settings/': {
       id: '/_authed/$workspaceSlug/settings/'
@@ -465,13 +503,17 @@ const AuthedWorkspaceSlugRouteRouteWithChildren =
 interface AuthedRouteRouteChildren {
   AuthedWorkspaceSlugRouteRoute: typeof AuthedWorkspaceSlugRouteRouteWithChildren
   AuthedIndexRoute: typeof AuthedIndexRoute
+  AuthedAccountIndexRoute: typeof AuthedAccountIndexRoute
   AuthedMyTasksIndexRoute: typeof AuthedMyTasksIndexRoute
+  AuthedUUserIdIndexRoute: typeof AuthedUUserIdIndexRoute
 }
 
 const AuthedRouteRouteChildren: AuthedRouteRouteChildren = {
   AuthedWorkspaceSlugRouteRoute: AuthedWorkspaceSlugRouteRouteWithChildren,
   AuthedIndexRoute: AuthedIndexRoute,
+  AuthedAccountIndexRoute: AuthedAccountIndexRoute,
   AuthedMyTasksIndexRoute: AuthedMyTasksIndexRoute,
+  AuthedUUserIdIndexRoute: AuthedUUserIdIndexRoute,
 }
 
 const AuthedRouteRouteWithChildren = AuthedRouteRoute._addFileChildren(
