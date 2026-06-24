@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ChangeEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Camera } from "lucide-react";
 import { MAX_AVATAR_BYTES } from "@cadence/types";
@@ -13,11 +13,30 @@ import { Button } from "../../components/ui/button";
 import { Spinner } from "../../components/ui/spinner";
 import { monogram } from "../../lib/accent";
 
-export function AvatarUploader({ profile }: { profile: Profile }) {
+export function AvatarUploader({
+  profile,
+  className,
+  avatarClassName = "size-20",
+  fallbackClassName = "text-xl",
+  children,
+}: {
+  profile: Profile;
+  className?: string;
+  avatarClassName?: string;
+  fallbackClassName?: string;
+  children?: (controls: {
+    openPicker: () => void;
+    isPending: boolean;
+  }) => ReactNode;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const upload = useUploadAvatar();
 
-  function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+  function openPicker() {
+    inputRef.current?.click();
+  }
+
+  function onPick(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = ""; // allow re-picking the same file
     if (!file) return;
@@ -39,11 +58,11 @@ export function AvatarUploader({ profile }: { profile: Profile }) {
   }
 
   return (
-    <div className="flex items-center gap-4">
+    <div className={className ?? "flex items-center gap-4"}>
       <div className="relative">
-        <Avatar className="size-20">
+        <Avatar className={avatarClassName}>
           {profile.image && <AvatarImage src={profile.image} alt="" />}
-          <AvatarFallback className="text-xl">
+          <AvatarFallback className={fallbackClassName}>
             {monogram(profile.name)}
           </AvatarFallback>
         </Avatar>
@@ -52,27 +71,42 @@ export function AvatarUploader({ profile }: { profile: Profile }) {
             <Spinner />
           </span>
         )}
-      </div>
-      <div>
         <Button
           variant="outline"
-          size="sm"
+          size="icon-sm"
           type="button"
+          className="absolute right-0 bottom-0 rounded-full bg-background shadow-sm"
           disabled={upload.isPending}
-          onClick={() => inputRef.current?.click()}
+          aria-label="Change profile photo"
+          onClick={openPicker}
         >
-          <Camera data-icon="inline-start" />
-          Change photo
+          <Camera />
         </Button>
-        <p className="mt-1.5 text-xs text-muted-foreground">JPG or PNG, up to 2 MB.</p>
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={onPick}
-        />
       </div>
+      {children ? (
+        children({ openPicker, isPending: upload.isPending })
+      ) : (
+        <div>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            disabled={upload.isPending}
+            onClick={openPicker}
+          >
+            <Camera data-icon="inline-start" />
+            Change photo
+          </Button>
+          <p className="mt-1.5 text-xs text-muted-foreground">JPG or PNG, up to 2 MB.</p>
+        </div>
+      )}
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={onPick}
+      />
     </div>
   );
 }
