@@ -1,5 +1,5 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { CreateWorkspaceInput } from '@cadence/types'
+import type { CreateWorkspaceInput, UpdateWorkspaceInput } from '@cadence/types'
 import { apiFetch } from '../../lib/api'
 import { qk } from '../../lib/query-keys'
 
@@ -27,6 +27,25 @@ export function useCreateWorkspace() {
   return useMutation({
     mutationFn: (input: CreateWorkspaceInput) =>
       apiFetch<Workspace>('/workspaces', { method: 'POST', body: input }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.workspaces }),
+  })
+}
+
+// Rename / re-slug a workspace (admin only on the server).
+export function useUpdateWorkspace(workspaceId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: UpdateWorkspaceInput) =>
+      apiFetch<Workspace>(`/workspaces/${workspaceId}`, { method: 'PATCH', body: input }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.workspaces }),
+  })
+}
+
+export function useDeleteWorkspace() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (workspaceId: string) =>
+      apiFetch<void>(`/workspaces/${workspaceId}`, { method: 'DELETE' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.workspaces }),
   })
 }

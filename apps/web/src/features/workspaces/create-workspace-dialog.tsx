@@ -33,8 +33,23 @@ function slugify(value: string) {
     .replace(/^-+|-+$/g, '')
 }
 
-export function CreateWorkspaceDialog({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false)
+export function CreateWorkspaceDialog({
+  children,
+  open: openProp,
+  onOpenChange,
+}: {
+  children?: ReactNode
+  // Controlled mode (e.g. opened from a menu item with no trigger).
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}) {
+  const [openState, setOpenState] = useState(false)
+  const controlled = openProp !== undefined
+  const open = controlled ? openProp : openState
+  const setOpen = (next: boolean) => {
+    if (!controlled) setOpenState(next)
+    onOpenChange?.(next)
+  }
   const navigate = useNavigate()
   const create = useCreateWorkspace()
   const {
@@ -69,7 +84,7 @@ export function CreateWorkspaceDialog({ children }: { children: ReactNode }) {
         if (!next) reset()
       }}
     >
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      {children && <DialogTrigger asChild>{children}</DialogTrigger>}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Create workspace</DialogTitle>

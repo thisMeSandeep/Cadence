@@ -27,6 +27,14 @@ function Layout() {
         >
           Members
         </Link>
+        <Link
+          to="/$workspaceSlug/settings"
+          params={{ workspaceSlug }}
+          activeProps={{ className: active }}
+          className={base}
+        >
+          Settings
+        </Link>
       </nav>
       <Outlet />
     </div>
