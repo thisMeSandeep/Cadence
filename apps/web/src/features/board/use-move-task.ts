@@ -36,6 +36,8 @@ export function useMoveTask(projectId: string) {
       queryClient.invalidateQueries({ queryKey: qk.project(projectId).tasks() })
       // A status move records an activity entry; refresh the feed if it's open.
       queryClient.invalidateQueries({ queryKey: qk.project(projectId).task(taskId).activity })
+      // A status move shifts sprint progress; refresh the insight surfaces.
+      queryClient.invalidateQueries({ queryKey: qk.project(projectId).sprints })
     },
   })
 }

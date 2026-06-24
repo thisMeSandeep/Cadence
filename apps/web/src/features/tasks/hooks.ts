@@ -105,6 +105,8 @@ export function useUpdateTask(projectId: string) {
       queryClient.invalidateQueries({ queryKey: qk.project(projectId).task(taskId).detail })
       // Field changes are recorded as activity; refresh the feed if it's open.
       queryClient.invalidateQueries({ queryKey: qk.project(projectId).task(taskId).activity })
+      // Status/size/assignee feed the sprint insight surfaces; keep them fresh.
+      queryClient.invalidateQueries({ queryKey: qk.project(projectId).sprints })
     },
   })
 }

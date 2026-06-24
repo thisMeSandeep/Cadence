@@ -1,8 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, CalendarDays, Gauge } from 'lucide-react'
 import type { SprintStatus } from '@cadence/types'
-import { useResolvedProject } from '../projects/queries'
+import { useProjectManage } from '../projects/team-queries'
 import { useSprint } from './queries'
+import { SprintProgress } from './sprint-progress'
+import { Workload } from './workload'
+import { RetroNotes } from './retro-notes'
 import { Badge } from '../../components/ui/badge'
 import { Skeleton } from '../../components/ui/skeleton'
 
@@ -33,7 +36,7 @@ export function SprintDetail({
   projectKey: string
   sprintId: string
 }) {
-  const { project, isPending: projectPending } = useResolvedProject(workspaceSlug, projectKey)
+  const { project, canManage, isPending: projectPending } = useProjectManage(workspaceSlug, projectKey)
   const projectId = project?.id ?? ''
   const { data: sprint, isPending } = useSprint(projectId, sprintId)
 
@@ -74,6 +77,10 @@ export function SprintDetail({
           )}
         </div>
       </header>
+
+      <SprintProgress projectId={projectId} sprintId={sprint.id} />
+      <Workload projectId={projectId} sprintId={sprint.id} />
+      <RetroNotes projectId={projectId} sprint={sprint} canManage={canManage} />
     </div>
   )
 }

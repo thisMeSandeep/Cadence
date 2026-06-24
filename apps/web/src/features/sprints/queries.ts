@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { CreateSprintInput, SprintStatus, UpdateSprintInput } from '@cadence/types'
+import type {
+  CreateSprintInput,
+  SprintStatus,
+  TaskStatus,
+  UpdateSprintInput,
+} from '@cadence/types'
 import { apiFetch } from '../../lib/api'
 import { qk } from '../../lib/query-keys'
 
@@ -53,6 +58,44 @@ export function useUpdateSprint(projectId: string) {
       queryClient.invalidateQueries({ queryKey: qk.project(projectId).sprints })
       queryClient.invalidateQueries({ queryKey: sprintDetailKey(projectId, sprintId) })
     },
+  })
+}
+
+// --- Read-only insight surfaces (derived server-side from the sprint's tasks). ---
+
+export type SprintProgress = {
+  total: number
+  done: number
+  byStatus: Record<TaskStatus, number>
+}
+export type SprintCapacity = {
+  capacity: number | null
+  committed: number
+  remaining: number | null
+}
+export type WorkloadEntry = { assigneeId: string | null; taskCount: number; points: number }
+
+export function useSprintProgress(projectId: string, sprintId: string) {
+  return useQuery({
+    queryKey: [...sprintDetailKey(projectId, sprintId), 'progress'] as const,
+    queryFn: () => apiFetch<SprintProgress>(`/projects/${projectId}/sprints/${sprintId}/progress`),
+    enabled: Boolean(projectId && sprintId),
+  })
+}
+
+export function useSprintCapacity(projectId: string, sprintId: string) {
+  return useQuery({
+    queryKey: [...sprintDetailKey(projectId, sprintId), 'capacity'] as const,
+    queryFn: () => apiFetch<SprintCapacity>(`/projects/${projectId}/sprints/${sprintId}/capacity`),
+    enabled: Boolean(projectId && sprintId),
+  })
+}
+
+export function useSprintWorkload(projectId: string, sprintId: string) {
+  return useQuery({
+    queryKey: [...sprintDetailKey(projectId, sprintId), 'workload'] as const,
+    queryFn: () => apiFetch<WorkloadEntry[]>(`/projects/${projectId}/sprints/${sprintId}/workload`),
+    enabled: Boolean(projectId && sprintId),
   })
 }
 
