@@ -3,7 +3,6 @@ import { Link, useParams } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { Icon } from "@iconify/react";
 import {
-  Bell,
   ChevronDown,
   CircleHelp,
   Inbox,
@@ -19,6 +18,7 @@ import {
 import { useWorkspaces } from "../features/workspaces/queries";
 import { useProjects } from "../features/projects/queries";
 import { WorkspaceSwitcher } from "../features/workspaces/workspace-switcher";
+import { NotificationBell } from "../features/notifications/notification-bell";
 import { UserMenu } from "./user-menu";
 import { Button } from "./ui/button";
 import { Skeleton } from "./ui/skeleton";
@@ -99,14 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="min-w-0 flex-1">
             <WorkspaceSwitcher />
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8 text-muted-foreground"
-            aria-label="Notifications"
-          >
-            <Bell />
-          </Button>
+          <NotificationBell />
         </div>
 
         <nav className="flex flex-1 flex-col gap-7 overflow-y-auto px-3 py-4">

@@ -21,6 +21,10 @@ import noConversationLight from '../assets/empty/light/no-conversation-light.svg
 import noConversationDark from '../assets/empty/dark/no-conversation-dark.svg'
 import emptyTrashLight from '../assets/empty/light/empty-trash-light.svg'
 import emptyTrashDark from '../assets/empty/dark/empty-trash-dark.svg'
+import noNotificationsLight from '../assets/empty/light/no-notifications-light.svg'
+// TODO: no dark counterpart ships yet — reuse the light art until
+// `no-notifications-dark.svg` is added to src/assets/empty/dark.
+import noNotificationsDark from '../assets/empty/light/no-notifications-light.svg'
 
 const ILLUSTRATIONS = {
   'no-data': { light: noDataLight, dark: noDataDark },
@@ -28,6 +32,7 @@ const ILLUSTRATIONS = {
   'no-access': { light: noAccessLight, dark: noAccessDark },
   'no-conversation': { light: noConversationLight, dark: noConversationDark },
   'empty-trash': { light: emptyTrashLight, dark: emptyTrashDark },
+  'no-notifications': { light: noNotificationsLight, dark: noNotificationsDark },
 } as const
 
 export type EmptyVariant = keyof typeof ILLUSTRATIONS

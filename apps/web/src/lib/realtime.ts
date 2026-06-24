@@ -1,6 +1,7 @@
 import type { QueryClient, QueryKey } from "@tanstack/react-query"
 import { qk } from "./query-keys"
 import type { Task } from "../features/tasks/hooks"
+import type { Notification } from "../features/notifications/queries"
 
 // A `board` event from the server SSE stream: a task changed and everyone who can
 // see the project is told. Mirrors apps/api/src/realtime/publish.ts, where a field
@@ -42,6 +43,19 @@ export function applyBoardEvent(queryClient: QueryClient, { action, task }: Boar
   // on a recipient's screen. invalidate refetches them only if they're active.
   queryClient.invalidateQueries({ queryKey: qk.myTasks })
   queryClient.invalidateQueries({ queryKey: qk.project(projectId).sprints })
+}
+
+// Apply a `notification` event: prepend it to the cached list so the bell count
+// bumps live (F4). Idempotent by id; if the list isn't loaded yet, invalidate so
+// the bell fetches it on next render.
+export function applyNotificationEvent(queryClient: QueryClient, notification: Notification) {
+  const current = queryClient.getQueryData<Notification[]>(qk.notifications)
+  if (!current) {
+    queryClient.invalidateQueries({ queryKey: qk.notifications })
+    return
+  }
+  if (current.some((n) => n.id === notification.id)) return
+  queryClient.setQueryData<Notification[]>(qk.notifications, [notification, ...current])
 }
 
 // Run `fn` over every cached variant of a task-list key (there's one per filter combo).

@@ -1,7 +1,8 @@
 import { useEffect } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { env } from "../lib/env"
-import { applyBoardEvent, type BoardEvent } from "../lib/realtime"
+import { applyBoardEvent, applyNotificationEvent, type BoardEvent } from "../lib/realtime"
+import type { Notification } from "../features/notifications/queries"
 import { useSession } from "./use-session"
 
 // The single per-user SSE connection (D3). Opened once for the authed app, it
@@ -28,6 +29,14 @@ export function useEventStream() {
       es.addEventListener("board", (e) => {
         try {
           applyBoardEvent(queryClient, JSON.parse((e as MessageEvent).data) as BoardEvent)
+        } catch {
+          // Ignore a malformed payload rather than tear down the stream.
+        }
+      })
+
+      es.addEventListener("notification", (e) => {
+        try {
+          applyNotificationEvent(queryClient, JSON.parse((e as MessageEvent).data) as Notification)
         } catch {
           // Ignore a malformed payload rather than tear down the stream.
         }
