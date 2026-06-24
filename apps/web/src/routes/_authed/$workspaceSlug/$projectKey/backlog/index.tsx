@@ -1,7 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { Backlog } from '../../../../../features/backlog/backlog'
 
-export const Route = createFileRoute('/_authed/$workspaceSlug/$projectKey/backlog/')({ component: RouteComponent })
+export const Route = createFileRoute('/_authed/$workspaceSlug/$projectKey/backlog/')({
+  component: RouteComponent,
+})
 
 function RouteComponent() {
-  return <div className="p-8 text-muted-foreground">TODO: backlog</div>
+  const { workspaceSlug, projectKey } = Route.useParams()
+  return <Backlog workspaceSlug={workspaceSlug} projectKey={projectKey} />
 }
