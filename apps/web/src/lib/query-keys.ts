@@ -27,6 +27,7 @@ export const qk = {
     members: ["projects", projectId, "members"] as const,
     sprints: ["projects", projectId, "sprints"] as const,
     backlog: ["projects", projectId, "backlog"] as const,
+    risks: ["projects", projectId, "risks"] as const,
     sprintTasks: (sprintId: string) =>
       ["projects", projectId, "sprints", sprintId, "tasks"] as const,
     tasks: (filters?: TaskFilters) =>

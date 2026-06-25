@@ -26,6 +26,7 @@ import { Route as AuthedWorkspaceSlugProjectKeyIndexRouteImport } from './routes
 import { Route as AuthedWorkspaceSlugProjectKeyTeamIndexRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/team/index'
 import { Route as AuthedWorkspaceSlugProjectKeySprintsIndexRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/sprints/index'
 import { Route as AuthedWorkspaceSlugProjectKeySettingsIndexRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/settings/index'
+import { Route as AuthedWorkspaceSlugProjectKeyRisksIndexRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/risks/index'
 import { Route as AuthedWorkspaceSlugProjectKeyListIndexRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/list/index'
 import { Route as AuthedWorkspaceSlugProjectKeyBoardIndexRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/board/index'
 import { Route as AuthedWorkspaceSlugProjectKeyBacklogIndexRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/backlog/index'
@@ -125,6 +126,12 @@ const AuthedWorkspaceSlugProjectKeySettingsIndexRoute =
     path: '/settings/',
     getParentRoute: () => AuthedWorkspaceSlugProjectKeyRouteRoute,
   } as any)
+const AuthedWorkspaceSlugProjectKeyRisksIndexRoute =
+  AuthedWorkspaceSlugProjectKeyRisksIndexRouteImport.update({
+    id: '/risks/',
+    path: '/risks/',
+    getParentRoute: () => AuthedWorkspaceSlugProjectKeyRouteRoute,
+  } as any)
 const AuthedWorkspaceSlugProjectKeyListIndexRoute =
   AuthedWorkspaceSlugProjectKeyListIndexRouteImport.update({
     id: '/list/',
@@ -173,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/$workspaceSlug/$projectKey/backlog/': typeof AuthedWorkspaceSlugProjectKeyBacklogIndexRoute
   '/$workspaceSlug/$projectKey/board/': typeof AuthedWorkspaceSlugProjectKeyBoardIndexRoute
   '/$workspaceSlug/$projectKey/list/': typeof AuthedWorkspaceSlugProjectKeyListIndexRoute
+  '/$workspaceSlug/$projectKey/risks/': typeof AuthedWorkspaceSlugProjectKeyRisksIndexRoute
   '/$workspaceSlug/$projectKey/settings/': typeof AuthedWorkspaceSlugProjectKeySettingsIndexRoute
   '/$workspaceSlug/$projectKey/sprints/': typeof AuthedWorkspaceSlugProjectKeySprintsIndexRoute
   '/$workspaceSlug/$projectKey/team/': typeof AuthedWorkspaceSlugProjectKeyTeamIndexRoute
@@ -194,6 +202,7 @@ export interface FileRoutesByTo {
   '/$workspaceSlug/$projectKey/backlog': typeof AuthedWorkspaceSlugProjectKeyBacklogIndexRoute
   '/$workspaceSlug/$projectKey/board': typeof AuthedWorkspaceSlugProjectKeyBoardIndexRoute
   '/$workspaceSlug/$projectKey/list': typeof AuthedWorkspaceSlugProjectKeyListIndexRoute
+  '/$workspaceSlug/$projectKey/risks': typeof AuthedWorkspaceSlugProjectKeyRisksIndexRoute
   '/$workspaceSlug/$projectKey/settings': typeof AuthedWorkspaceSlugProjectKeySettingsIndexRoute
   '/$workspaceSlug/$projectKey/sprints': typeof AuthedWorkspaceSlugProjectKeySprintsIndexRoute
   '/$workspaceSlug/$projectKey/team': typeof AuthedWorkspaceSlugProjectKeyTeamIndexRoute
@@ -219,6 +228,7 @@ export interface FileRoutesById {
   '/_authed/$workspaceSlug/$projectKey/backlog/': typeof AuthedWorkspaceSlugProjectKeyBacklogIndexRoute
   '/_authed/$workspaceSlug/$projectKey/board/': typeof AuthedWorkspaceSlugProjectKeyBoardIndexRoute
   '/_authed/$workspaceSlug/$projectKey/list/': typeof AuthedWorkspaceSlugProjectKeyListIndexRoute
+  '/_authed/$workspaceSlug/$projectKey/risks/': typeof AuthedWorkspaceSlugProjectKeyRisksIndexRoute
   '/_authed/$workspaceSlug/$projectKey/settings/': typeof AuthedWorkspaceSlugProjectKeySettingsIndexRoute
   '/_authed/$workspaceSlug/$projectKey/sprints/': typeof AuthedWorkspaceSlugProjectKeySprintsIndexRoute
   '/_authed/$workspaceSlug/$projectKey/team/': typeof AuthedWorkspaceSlugProjectKeyTeamIndexRoute
@@ -244,6 +254,7 @@ export interface FileRouteTypes {
     | '/$workspaceSlug/$projectKey/backlog/'
     | '/$workspaceSlug/$projectKey/board/'
     | '/$workspaceSlug/$projectKey/list/'
+    | '/$workspaceSlug/$projectKey/risks/'
     | '/$workspaceSlug/$projectKey/settings/'
     | '/$workspaceSlug/$projectKey/sprints/'
     | '/$workspaceSlug/$projectKey/team/'
@@ -265,6 +276,7 @@ export interface FileRouteTypes {
     | '/$workspaceSlug/$projectKey/backlog'
     | '/$workspaceSlug/$projectKey/board'
     | '/$workspaceSlug/$projectKey/list'
+    | '/$workspaceSlug/$projectKey/risks'
     | '/$workspaceSlug/$projectKey/settings'
     | '/$workspaceSlug/$projectKey/sprints'
     | '/$workspaceSlug/$projectKey/team'
@@ -289,6 +301,7 @@ export interface FileRouteTypes {
     | '/_authed/$workspaceSlug/$projectKey/backlog/'
     | '/_authed/$workspaceSlug/$projectKey/board/'
     | '/_authed/$workspaceSlug/$projectKey/list/'
+    | '/_authed/$workspaceSlug/$projectKey/risks/'
     | '/_authed/$workspaceSlug/$projectKey/settings/'
     | '/_authed/$workspaceSlug/$projectKey/sprints/'
     | '/_authed/$workspaceSlug/$projectKey/team/'
@@ -424,6 +437,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedWorkspaceSlugProjectKeySettingsIndexRouteImport
       parentRoute: typeof AuthedWorkspaceSlugProjectKeyRouteRoute
     }
+    '/_authed/$workspaceSlug/$projectKey/risks/': {
+      id: '/_authed/$workspaceSlug/$projectKey/risks/'
+      path: '/risks'
+      fullPath: '/$workspaceSlug/$projectKey/risks/'
+      preLoaderRoute: typeof AuthedWorkspaceSlugProjectKeyRisksIndexRouteImport
+      parentRoute: typeof AuthedWorkspaceSlugProjectKeyRouteRoute
+    }
     '/_authed/$workspaceSlug/$projectKey/list/': {
       id: '/_authed/$workspaceSlug/$projectKey/list/'
       path: '/list'
@@ -467,6 +487,7 @@ interface AuthedWorkspaceSlugProjectKeyRouteRouteChildren {
   AuthedWorkspaceSlugProjectKeyBacklogIndexRoute: typeof AuthedWorkspaceSlugProjectKeyBacklogIndexRoute
   AuthedWorkspaceSlugProjectKeyBoardIndexRoute: typeof AuthedWorkspaceSlugProjectKeyBoardIndexRoute
   AuthedWorkspaceSlugProjectKeyListIndexRoute: typeof AuthedWorkspaceSlugProjectKeyListIndexRoute
+  AuthedWorkspaceSlugProjectKeyRisksIndexRoute: typeof AuthedWorkspaceSlugProjectKeyRisksIndexRoute
   AuthedWorkspaceSlugProjectKeySettingsIndexRoute: typeof AuthedWorkspaceSlugProjectKeySettingsIndexRoute
   AuthedWorkspaceSlugProjectKeySprintsIndexRoute: typeof AuthedWorkspaceSlugProjectKeySprintsIndexRoute
   AuthedWorkspaceSlugProjectKeyTeamIndexRoute: typeof AuthedWorkspaceSlugProjectKeyTeamIndexRoute
@@ -484,6 +505,8 @@ const AuthedWorkspaceSlugProjectKeyRouteRouteChildren: AuthedWorkspaceSlugProjec
       AuthedWorkspaceSlugProjectKeyBoardIndexRoute,
     AuthedWorkspaceSlugProjectKeyListIndexRoute:
       AuthedWorkspaceSlugProjectKeyListIndexRoute,
+    AuthedWorkspaceSlugProjectKeyRisksIndexRoute:
+      AuthedWorkspaceSlugProjectKeyRisksIndexRoute,
     AuthedWorkspaceSlugProjectKeySettingsIndexRoute:
       AuthedWorkspaceSlugProjectKeySettingsIndexRoute,
     AuthedWorkspaceSlugProjectKeySprintsIndexRoute:

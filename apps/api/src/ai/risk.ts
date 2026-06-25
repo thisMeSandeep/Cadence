@@ -1,18 +1,9 @@
-import type { RelationType } from "@cadence/types";
+import type { RelationType, RiskFlag, Conflict } from "@cadence/types";
 import type { Task } from "@cadence/db";
 import { generateAIText } from "./client";
 
 // A task in_progress/in_review with no activity for this many days counts as "stuck".
 const STALE_DAYS = 5;
-
-export type RiskFlag = { taskId: string; title: string; status: string; reasons: string[] };
-export type Conflict = {
-  taskId: string;
-  title: string;
-  blockerTaskId: string;
-  blockerTitle: string;
-  message: string;
-};
 
 type Relation = { sourceTaskId: string; targetTaskId: string; type: RelationType };
 

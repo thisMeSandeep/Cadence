@@ -36,6 +36,34 @@ export const sprintPlanSuggestionSchema = z.object({
 export type SprintPlanInput = z.infer<typeof sprintPlanSchema>;
 export type SprintPlanSuggestion = z.infer<typeof sprintPlanSuggestionSchema>;
 
+// Risk spotter: deterministic flags + dependency conflicts, with an optional AI
+// briefing on top (null when AI is unconfigured). The flags/conflicts are computed
+// server-side; these schemas are the single source of truth for their shape.
+export const riskFlagSchema = z.object({
+  taskId: z.string(),
+  title: z.string(),
+  status: z.string(),
+  reasons: z.array(z.string()),
+});
+
+export const conflictSchema = z.object({
+  taskId: z.string(),
+  title: z.string(),
+  blockerTaskId: z.string(),
+  blockerTitle: z.string(),
+  message: z.string(),
+});
+
+export const projectRisksSchema = z.object({
+  risks: z.array(riskFlagSchema),
+  conflicts: z.array(conflictSchema),
+  summary: z.string().nullable(),
+});
+
+export type RiskFlag = z.infer<typeof riskFlagSchema>;
+export type Conflict = z.infer<typeof conflictSchema>;
+export type ProjectRisks = z.infer<typeof projectRisksSchema>;
+
 export type TaskIdeaInput = z.infer<typeof taskIdeaSchema>;
 export type TaskSuggestion = z.infer<typeof taskSuggestionSchema>;
 export type ExpandDescriptionInput = z.infer<typeof expandDescriptionSchema>;

@@ -34,6 +34,7 @@ const TABS = [
   { to: "/$workspaceSlug/$projectKey/list", label: "List" },
   { to: "/$workspaceSlug/$projectKey/backlog", label: "Backlog" },
   { to: "/$workspaceSlug/$projectKey/sprints", label: "Sprints" },
+  { to: "/$workspaceSlug/$projectKey/risks", label: "Risks" },
   { to: "/$workspaceSlug/$projectKey/team", label: "Team" },
 ] as const;
 
