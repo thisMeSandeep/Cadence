@@ -1,10 +1,13 @@
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { Icon } from "@iconify/react";
-import { MoreHorizontal, Star, UserPlus } from "lucide-react";
-import { useResolvedProject } from "../../../../features/projects/queries";
-import { useProjectMembers } from "../../../../features/projects/team-queries";
+import { Settings, Star, UserPlus } from "lucide-react";
+import {
+  useProjectManage,
+  useProjectMembers,
+} from "../../../../features/projects/team-queries";
 import { projectIconName } from "../../../../features/projects/project-icons";
+import { InviteMemberDialog } from "../../../../features/team/invite-member-dialog";
 import { TaskDrawer } from "../../../../features/tasks/task-drawer";
 import {
   Avatar,
@@ -34,6 +37,10 @@ const TABS = [
   { to: "/$workspaceSlug/$projectKey/team", label: "Team" },
 ] as const;
 
+// Cap the overlapping avatars; the rest roll up into a "+N" chip that links to
+// the full member list on the Team tab.
+const MAX_AVATARS = 5;
+
 const tabBase =
   "border-b-2 border-transparent px-0.5 pb-3 text-sm text-muted-foreground transition-colors hover:text-foreground";
 const tabActive =
@@ -49,7 +56,10 @@ function Layout() {
   const { workspaceSlug, projectKey } = Route.useParams();
   const { task } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { project, isPending } = useResolvedProject(workspaceSlug, projectKey);
+  const { workspace, project, canManage, isPending } = useProjectManage(
+    workspaceSlug,
+    projectKey,
+  );
   const { data: members } = useProjectMembers(project?.id ?? "");
   const closeTask = () =>
     navigate({ search: (prev) => ({ ...prev, task: undefined }) });
@@ -57,7 +67,7 @@ function Layout() {
   if (isPending) {
     return <Skeleton className="m-6 h-40" />;
   }
-  if (!project) {
+  if (!workspace || !project) {
     return (
       <p className="p-6 text-sm text-muted-foreground">Project not found.</p>
     );
@@ -91,11 +101,17 @@ function Layout() {
               </p>
             </div>
             <div className="hidden shrink-0 items-center gap-3 md:flex">
-              <div className="flex -space-x-2">
-                {(members ?? []).slice(0, 3).map((member) => (
+              <Link
+                to="/$workspaceSlug/$projectKey/team"
+                params={{ workspaceSlug, projectKey }}
+                className="flex -space-x-2 transition-opacity hover:opacity-90"
+                aria-label="View project members"
+              >
+                {(members ?? []).slice(0, MAX_AVATARS).map((member) => (
                   <Avatar
                     key={member.userId}
                     className="size-8 border-2 border-background"
+                    title={member.name}
                   >
                     {member.image && <AvatarImage src={member.image} alt="" />}
                     <AvatarFallback className="text-[10px]">
@@ -103,24 +119,34 @@ function Layout() {
                     </AvatarFallback>
                   </Avatar>
                 ))}
-                {(members?.length ?? 0) > 3 && (
-                  <span className="flex size-8 items-center justify-center rounded-full border-2 border-background bg-muted text-xs text-muted-foreground">
-                    +{(members?.length ?? 0) - 3}
+                {(members?.length ?? 0) > MAX_AVATARS && (
+                  <span className="flex size-8 items-center justify-center rounded-full border-2 border-background bg-muted text-xs font-medium text-muted-foreground">
+                    +{(members?.length ?? 0) - MAX_AVATARS}
                   </span>
                 )}
-              </div>
-              <Button size="sm">
-                <UserPlus data-icon="inline-start" />
-                Invite
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                className="size-9"
-                aria-label="Project actions"
-              >
-                <MoreHorizontal />
-              </Button>
+              </Link>
+              <InviteMemberDialog workspaceId={workspace.id}>
+                <Button size="sm">
+                  <UserPlus data-icon="inline-start" />
+                  Invite
+                </Button>
+              </InviteMemberDialog>
+              {canManage && (
+                <Button
+                  asChild
+                  variant="outline"
+                  size="icon"
+                  className="size-9"
+                  aria-label="Project settings"
+                >
+                  <Link
+                    to="/$workspaceSlug/$projectKey/settings"
+                    params={{ workspaceSlug, projectKey }}
+                  >
+                    <Settings />
+                  </Link>
+                </Button>
+              )}
             </div>
           </div>
           <nav className="flex items-center gap-7 overflow-x-auto">
