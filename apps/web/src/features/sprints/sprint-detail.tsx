@@ -6,6 +6,7 @@ import { useSprint } from "./queries";
 import { SprintProgress } from "./sprint-progress";
 import { Workload } from "./workload";
 import { RetroNotes } from "./retro-notes";
+import { SprintPlanner } from "../ai/sprint-planner";
 import { Badge } from "../../components/ui/badge";
 import { Skeleton } from "../../components/ui/skeleton";
 
@@ -102,6 +103,9 @@ export function SprintDetail({
 
       <SprintProgress projectId={projectId} sprintId={sprint.id} />
       <Workload projectId={projectId} sprintId={sprint.id} />
+      {canManage && sprint.status !== "completed" && (
+        <SprintPlanner projectId={projectId} sprintId={sprint.id} />
+      )}
       <RetroNotes projectId={projectId} sprint={sprint} canManage={canManage} />
     </div>
   );

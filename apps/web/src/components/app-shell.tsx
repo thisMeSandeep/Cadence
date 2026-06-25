@@ -73,7 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-svh bg-background text-foreground">
+    <div className="flex h-svh overflow-hidden bg-background text-foreground">
       <motion.aside
         initial={false}
         animate={{ width: collapsed ? 0 : SIDEBAR_WIDTH }}
@@ -228,7 +228,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Button>
           <UserMenu />
         </header>
-        <main className="min-w-0 flex-1 overflow-hidden">{children}</main>
+        <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
       </div>
     </div>
   );
