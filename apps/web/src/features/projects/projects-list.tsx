@@ -1,8 +1,10 @@
 import { Link } from '@tanstack/react-router'
+import { Icon } from '@iconify/react'
 import { ArrowUpRight, FolderKanban, Plus } from 'lucide-react'
 import { useWorkspaces } from '../workspaces/queries'
 import { useProjects } from './queries'
 import { CreateProjectDialog } from './create-project-dialog'
+import { projectIconName } from './project-icons'
 import { EmptyState } from '../../components/empty-state'
 import { Button } from '../../components/ui/button'
 import { Skeleton } from '../../components/ui/skeleton'
@@ -13,9 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from '../../components/ui/card'
-import { accentClass, monogram } from '../../lib/accent'
 import { timeAgo } from '../../lib/time'
-import { cn } from '../../lib/utils'
 
 export function ProjectsList({ workspaceSlug }: { workspaceSlug: string }) {
   const { data: workspaces, isPending: wsPending } = useWorkspaces()
@@ -87,13 +87,8 @@ export function ProjectsList({ workspaceSlug }: { workspaceSlug: string }) {
             <Card className="h-full transition-[transform,box-shadow] [transition-duration:var(--duration-base)] hover:-translate-y-0.5 hover:shadow-md hover:ring-primary/40">
               <CardHeader>
                 <div className="flex items-start gap-3">
-                  <span
-                    className={cn(
-                      'flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold',
-                      accentClass(p.key),
-                    )}
-                  >
-                    {monogram(p.name)}
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+                    <Icon icon={projectIconName(p.icon)} className="size-6" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <CardTitle className="truncate">{p.name}</CardTitle>

@@ -4,6 +4,7 @@ import { Icon } from "@iconify/react";
 import { MoreHorizontal, Star, UserPlus } from "lucide-react";
 import { useResolvedProject } from "../../../../features/projects/queries";
 import { useProjectMembers } from "../../../../features/projects/team-queries";
+import { projectIconName } from "../../../../features/projects/project-icons";
 import { TaskDrawer } from "../../../../features/tasks/task-drawer";
 import {
   Avatar,
@@ -67,11 +68,8 @@ function Layout() {
       <div className="border-b bg-background px-6 pt-6">
         <div className="flex flex-col gap-5">
           <div className="flex items-start gap-4">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
-              <Icon
-                icon="fluent-emoji-flat:globe-showing-americas"
-                className="size-6"
-              />
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted">
+              <Icon icon={projectIconName(project.icon)} className="size-6" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-2">

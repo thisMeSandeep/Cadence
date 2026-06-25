@@ -18,6 +18,7 @@ import {
 import { useWorkspaces } from "../features/workspaces/queries";
 import { useProjects } from "../features/projects/queries";
 import { WorkspaceSwitcher } from "../features/workspaces/workspace-switcher";
+import { projectIconName } from "../features/projects/project-icons";
 import { NotificationBell } from "../features/notifications/notification-bell";
 import { UserMenu } from "./user-menu";
 import { Button } from "./ui/button";
@@ -153,6 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     workspaceSlug={activeWorkspace?.slug}
                     projectKey={project.key}
                     name={project.name}
+                    icon={project.icon}
                     active={project.key === projectKey}
                   />
                 ))
@@ -301,11 +303,13 @@ function ProjectGroup({
   workspaceSlug,
   projectKey,
   name,
+  icon,
   active,
 }: {
   workspaceSlug?: string;
   projectKey: string;
   name: string;
+  icon: string | null;
   active: boolean;
 }) {
   if (!workspaceSlug) return null;
@@ -316,7 +320,7 @@ function ProjectGroup({
         to="/$workspaceSlug/$projectKey/board"
         params={{ workspaceSlug, projectKey }}
         label={name}
-        iconifyIcon="fluent-emoji-flat:globe-showing-americas"
+        iconifyIcon={projectIconName(icon)}
       />
       <div
         className={cn(

@@ -2,9 +2,13 @@ import { type ReactNode, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
+import { Icon } from '@iconify/react'
+import { Check } from 'lucide-react'
 import { createProjectSchema, type CreateProjectInput } from '@cadence/types'
 import { ApiError } from '../../lib/api'
 import { useCreateProject } from './queries'
+import { PROJECT_ICONS, DEFAULT_PROJECT_ICON } from './project-icons'
+import { cn } from '../../lib/utils'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
 import { Textarea } from '../../components/ui/textarea'
@@ -53,11 +57,14 @@ export function CreateProjectDialog({
     setValue,
     setError,
     reset,
+    watch,
     formState: { errors, dirtyFields, isSubmitting },
   } = useForm<CreateProjectInput>({
     resolver: zodResolver(createProjectSchema),
-    defaultValues: { name: '', key: '', description: '' },
+    defaultValues: { name: '', key: '', description: '', icon: DEFAULT_PROJECT_ICON.id },
   })
+
+  const selectedIcon = watch('icon')
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -90,6 +97,37 @@ export function CreateProjectDialog({
         <form onSubmit={onSubmit}>
           <FieldGroup>
             {errors.root && <FieldError errors={[errors.root]} />}
+            <Field>
+              <FieldLabel>Icon</FieldLabel>
+              <div className="flex flex-wrap gap-1.5">
+                {PROJECT_ICONS.map((option) => {
+                  const active = selectedIcon === option.id
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      title={option.label}
+                      aria-label={option.label}
+                      aria-pressed={active}
+                      onClick={() => setValue('icon', option.id, { shouldDirty: true })}
+                      className={cn(
+                        'relative flex size-9 items-center justify-center rounded-lg border transition-colors',
+                        active
+                          ? 'border-primary ring-2 ring-primary/30'
+                          : 'border-transparent bg-muted hover:bg-accent',
+                      )}
+                    >
+                      <Icon icon={option.icon} className="size-5" />
+                      {active && (
+                        <span className="absolute -top-1 -right-1 flex size-3.5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                          <Check className="size-2.5" />
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </Field>
             <Field data-invalid={!!errors.name}>
               <FieldLabel htmlFor="name">Name</FieldLabel>
               <Input

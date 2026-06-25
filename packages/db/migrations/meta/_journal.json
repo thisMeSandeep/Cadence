@@ -92,6 +92,13 @@
       "when": 1782302714808,
       "tag": "0012_lonely_lady_bullseye",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1782378139625,
+      "tag": "0013_hot_thunderbolt",
+      "breakpoints": true
     }
   ]
 }

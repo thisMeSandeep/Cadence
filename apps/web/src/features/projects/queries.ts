@@ -10,6 +10,7 @@ export type Project = {
   name: string
   key: string
   description: string | null
+  icon: string | null
   createdAt: string
 }
 

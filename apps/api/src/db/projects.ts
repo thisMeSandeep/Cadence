@@ -10,6 +10,7 @@ export async function createProject(input: {
   name: string;
   key: string;
   description?: string;
+  icon?: string;
   creatorId: string;
 }) {
   return db.transaction(async (tx) => {
@@ -20,6 +21,7 @@ export async function createProject(input: {
         name: input.name,
         key: input.key,
         description: input.description,
+        icon: input.icon,
       })
       .returning();
     if (!project) throw new Error("Failed to create project");
@@ -100,7 +102,7 @@ export function listProjectsForMember(workspaceId: string, userId: string) {
 
 export async function updateProject(
   id: string,
-  patch: { name?: string; key?: string; description?: string },
+  patch: { name?: string; key?: string; description?: string; icon?: string },
 ) {
   const [project] = await db
     .update(projects)

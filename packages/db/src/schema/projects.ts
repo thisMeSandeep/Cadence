@@ -14,6 +14,8 @@ export const projects = pgTable(
     name: text("name").notNull(),
     key: text("key").notNull(),
     description: text("description"),
+    // Icon slug (resolved to an Iconify icon by the web app). Null = use default.
+    icon: text("icon"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
