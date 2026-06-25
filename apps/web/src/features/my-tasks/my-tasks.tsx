@@ -68,12 +68,12 @@ export function MyTasks() {
             {group.tasks.map((task) => (
               <Link
                 key={task.id}
-                to="/$workspaceSlug/$projectKey/tasks/$taskId"
+                to="/$workspaceSlug/$projectKey/board"
                 params={{
                   workspaceSlug: group.workspaceSlug,
                   projectKey: group.projectKey,
-                  taskId: task.id,
                 }}
+                search={{ task: task.id }}
               >
                 {/* Assignee is omitted — every task here is assigned to the viewer. */}
                 <TaskCard task={task} className="transition-colors hover:border-primary" />

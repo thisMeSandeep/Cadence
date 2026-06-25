@@ -1,8 +1,10 @@
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 import { Icon } from "@iconify/react";
 import { MoreHorizontal, Star, UserPlus } from "lucide-react";
 import { useResolvedProject } from "../../../../features/projects/queries";
 import { useProjectMembers } from "../../../../features/projects/team-queries";
+import { TaskDrawer } from "../../../../features/tasks/task-drawer";
 import {
   Avatar,
   AvatarFallback,
@@ -11,7 +13,15 @@ import {
 import { Button } from "../../../../components/ui/button";
 import { Skeleton } from "../../../../components/ui/skeleton";
 
+// `task` opens the detail drawer over whichever child view (board/list/…) is
+// showing. Validated here at the project route so every child inherits it and a
+// child's own filters (assignee, sprint, …) are preserved alongside it.
+const searchSchema = z.object({
+  task: z.string().optional(),
+});
+
 export const Route = createFileRoute("/_authed/$workspaceSlug/$projectKey")({
+  validateSearch: searchSchema,
   component: Layout,
 });
 
@@ -36,8 +46,12 @@ function initials(value: string) {
 
 function Layout() {
   const { workspaceSlug, projectKey } = Route.useParams();
+  const { task } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const { project, isPending } = useResolvedProject(workspaceSlug, projectKey);
   const { data: members } = useProjectMembers(project?.id ?? "");
+  const closeTask = () =>
+    navigate({ search: (prev) => ({ ...prev, task: undefined }) });
 
   if (isPending) {
     return <Skeleton className="m-6 h-40" />;
@@ -129,6 +143,12 @@ function Layout() {
       <div className="min-h-0 flex-1 overflow-auto">
         <Outlet />
       </div>
+      <TaskDrawer
+        workspaceSlug={workspaceSlug}
+        projectKey={projectKey}
+        taskId={task}
+        onClose={closeTask}
+      />
     </div>
   );
 }

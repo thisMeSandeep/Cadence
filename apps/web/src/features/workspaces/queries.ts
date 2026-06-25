@@ -10,6 +10,8 @@ export type Workspace = {
   description: string | null
   ownerId: string
   role: string
+  createdAt: string
+  updatedAt: string
 }
 
 export const workspacesQueryOptions = queryOptions({

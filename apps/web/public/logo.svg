@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="476 275.3013610839844 88 88.69863891601562" width="88" height="88.69863891601562">
+  <defs><linearGradient id="shape-gradient-646f5d0d-9341-4495-9862-a72dcecd0e0f" x1="0.09549150281252627" y1="0.20610737385376343" x2="0.9045084971874737" y2="0.7938926261462366"><stop offset="0%" stop-color="#000000" /><stop offset="100%" stop-color="#32144e" /></linearGradient><filter id="text-filter-ece66d45-fd8f-49c6-b995-f88c44e3f392" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="2" dy="3" stdDeviation="3" flood-color="#00000066" /></filter></defs>
+  <path d="M490,280 Q520,278.95204162597656 550,280 Q560,280 560,290 L560,350 Q560,360 550,360 L490,360 Q480,360 480,350 L480,290 Q480,280 490,280 Z" fill-rule="evenodd" fill="url(#shape-gradient-646f5d0d-9341-4495-9862-a72dcecd0e0f)" stroke="#bcc2d0" stroke-width="0.3" stroke-linejoin="round" />
+  <text x="518.9521484375" y="336.8777770996093" text-anchor="middle" font-family="Geist Variable, system-ui, sans-serif" font-size="46" font-weight="600" filter="url(#text-filter-ece66d45-fd8f-49c6-b995-f88c44e3f392)" fill="#ffffff">C</text>
+</svg>

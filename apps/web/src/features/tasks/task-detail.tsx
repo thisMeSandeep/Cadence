@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { toast } from 'sonner'
 import {
   PRIORITIES,
   TASK_SIZES,
@@ -9,10 +8,8 @@ import {
   type TaskStatus,
   type UpdateTaskInput,
 } from '@cadence/types'
-import { ApiError } from '../../lib/api'
-import { useResolvedProject } from '../projects/queries'
-import { useProjectMembers } from '../projects/team-queries'
-import { useTask, useUpdateTask } from './hooks'
+import type { Task } from './hooks'
+import type { ProjectMember } from '../projects/team-queries'
 import { SubTasks } from './subtasks'
 import { Relations } from './relations'
 import { Attachments } from './attachments'
@@ -21,7 +18,6 @@ import { ActivityFeed } from './activity'
 import { BlockedField } from './task-fields/blocked-field'
 import { Input } from '../../components/ui/input'
 import { Textarea } from '../../components/ui/textarea'
-import { Skeleton } from '../../components/ui/skeleton'
 import { Field, FieldLabel } from '../../components/ui/field'
 import {
   Select,
@@ -40,57 +36,35 @@ const STATUS_LABELS: Record<TaskStatus, string> = {
 }
 const NONE = 'none'
 
-export function TaskDetail({
-  workspaceSlug,
-  projectKey,
-  taskId,
+// The task detail content: a two-column body (fields + sidebar). The editable
+// title and the surrounding chrome (drawer header/footer) live in the parent so
+// the same body can be embedded anywhere. Edits auto-save on change/blur via the
+// supplied `patch`.
+export function TaskDetailBody({
+  projectId,
+  task,
+  members,
+  patch,
 }: {
-  workspaceSlug: string
-  projectKey: string
-  taskId: string
+  projectId: string
+  task: Task
+  members: ProjectMember[] | undefined
+  patch: (patch: UpdateTaskInput, label: string) => void
 }) {
-  const { project, isPending: projectPending } = useResolvedProject(workspaceSlug, projectKey)
-  const projectId = project?.id ?? ''
-  const { data: members } = useProjectMembers(projectId)
-  const { data: task, isPending } = useTask(projectId, taskId)
-  const update = useUpdateTask(projectId)
-
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  // Seed the local text fields once the task loads.
-  const [seededId, setSeededId] = useState<string | null>(null)
-  if (task && seededId !== task.id) {
-    setTitle(task.title)
+  const [description, setDescription] = useState(task.description ?? '')
+  // Re-seed the local field when the drawer swaps to a different task.
+  const [seededId, setSeededId] = useState(task.id)
+  if (seededId !== task.id) {
     setDescription(task.description ?? '')
     setSeededId(task.id)
-  }
-
-  if (projectPending || isPending) {
-    return <Skeleton className="m-6 h-96" />
-  }
-  if (!task) {
-    return <p className="p-6 text-sm text-muted-foreground">Task not found.</p>
-  }
-
-  function patch(patch: UpdateTaskInput, label: string) {
-    update.mutate(
-      { taskId, patch },
-      { onError: (e) => toast.error(e instanceof ApiError ? e.message : `Could not update ${label}`) },
-    )
   }
 
   const memberName = (id: string | null) =>
     (id && members?.find((m) => m.userId === id)?.name) || (id ? id : '—')
 
   return (
-    <div className="mx-auto grid max-w-4xl gap-8 p-6 md:grid-cols-[1fr_260px]">
+    <div className="grid gap-8 md:grid-cols-[1fr_260px]">
       <div className="flex flex-col gap-4">
-        <Input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          onBlur={() => title.trim() && title !== task.title && patch({ title: title.trim() }, 'title')}
-          className="h-auto border-0 px-0 text-xl font-semibold shadow-none focus-visible:ring-0"
-        />
         <Field>
           <FieldLabel htmlFor="description">Description</FieldLabel>
           <Textarea
@@ -105,12 +79,7 @@ export function TaskDetail({
           />
         </Field>
         <SubTasks projectId={projectId} taskId={task.id} />
-        <Relations
-          projectId={projectId}
-          taskId={task.id}
-          workspaceSlug={workspaceSlug}
-          projectKey={projectKey}
-        />
+        <Relations projectId={projectId} taskId={task.id} />
         <Attachments projectId={projectId} taskId={task.id} />
         <Comments projectId={projectId} taskId={task.id} />
         <ActivityFeed projectId={projectId} taskId={task.id} />

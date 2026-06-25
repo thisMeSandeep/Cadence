@@ -149,12 +149,12 @@ function renderRow(
   if (target?.kind === "task") {
     return (
       <Link
-        to="/$workspaceSlug/$projectKey/tasks/$taskId"
+        to="/$workspaceSlug/$projectKey/board"
         params={{
           workspaceSlug: target.workspaceSlug,
           projectKey: target.projectKey,
-          taskId: target.taskId,
         }}
+        search={{ task: target.taskId }}
         className={className}
         onClick={onClick}
       >

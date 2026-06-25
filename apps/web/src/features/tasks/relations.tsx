@@ -47,13 +47,9 @@ const GROUP_ORDER: ReadRelationType[] = ['blocks', 'blocked_by', 'relates_to', '
 export function Relations({
   projectId,
   taskId,
-  workspaceSlug,
-  projectKey,
 }: {
   projectId: string
   taskId: string
-  workspaceSlug: string
-  projectKey: string
 }) {
   const { data: relations, isPending } = useRelations(projectId, taskId)
   const { data: tasks } = useTasks(projectId)
@@ -110,8 +106,8 @@ export function Relations({
                   <div key={r.id} className="flex items-center gap-2 rounded-lg border p-2">
                     {related ? (
                       <Link
-                        to="/$workspaceSlug/$projectKey/tasks/$taskId"
-                        params={{ workspaceSlug, projectKey, taskId: related.id }}
+                        to="."
+                        search={(prev) => ({ ...prev, task: related.id })}
                         className="truncate text-sm hover:underline"
                       >
                         {related.title}

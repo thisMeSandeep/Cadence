@@ -103,11 +103,10 @@ export function Board({
 
   const move = useMoveTask(projectId);
   const navigate = useNavigate();
+  // Open the detail drawer over the board via the `task` search param (rendered
+  // by the project route); existing board filters in the URL are preserved.
   const openTask = (taskId: string) =>
-    navigate({
-      to: "/$workspaceSlug/$projectKey/tasks/$taskId",
-      params: { workspaceSlug, projectKey, taskId },
-    });
+    navigate({ to: ".", search: (prev) => ({ ...prev, task: taskId }) });
   const [activeId, setActiveId] = useState<string | null>(null);
   // Pointer needs a small drag threshold so clicks still work; keyboard sensor
   // makes the board operable without a mouse.

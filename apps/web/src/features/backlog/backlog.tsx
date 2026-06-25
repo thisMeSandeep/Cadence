@@ -85,8 +85,8 @@ export function Backlog({
     return (
       <div className="flex items-start gap-2">
         <Link
-          to="/$workspaceSlug/$projectKey/tasks/$taskId"
-          params={{ workspaceSlug, projectKey, taskId: task.id }}
+          to="."
+          search={(prev) => ({ ...prev, task: task.id })}
           className="flex-1"
         >
           <TaskCard

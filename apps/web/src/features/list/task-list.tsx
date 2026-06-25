@@ -295,8 +295,6 @@ export function TaskList({
                   key={task.id}
                   task={task}
                   projectId={projectId}
-                  workspaceSlug={workspaceSlug}
-                  projectKey={projectKey}
                   members={members ?? []}
                 />
               ))}
@@ -311,14 +309,10 @@ export function TaskList({
 function TaskRow({
   task,
   projectId,
-  workspaceSlug,
-  projectKey,
   members,
 }: {
   task: Task;
   projectId: string;
-  workspaceSlug: string;
-  projectKey: string;
   members: { userId: string; name: string }[];
 }) {
   const update = useUpdateTask(projectId);
@@ -343,8 +337,8 @@ function TaskRow({
       <TableCell className="font-medium">
         <div className="flex items-center gap-2">
           <Link
-            to="/$workspaceSlug/$projectKey/tasks/$taskId"
-            params={{ workspaceSlug, projectKey, taskId: task.id }}
+            to="."
+            search={(prev) => ({ ...prev, task: task.id })}
             className="truncate hover:underline"
           >
             {task.title}
