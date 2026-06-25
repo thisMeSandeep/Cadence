@@ -7,6 +7,8 @@ import { SprintProgress } from "./sprint-progress";
 import { Workload } from "./workload";
 import { RetroNotes } from "./retro-notes";
 import { SprintPlanner } from "../ai/sprint-planner";
+import { StandupDigest } from "../ai/standup-digest";
+import { SprintSummary } from "../ai/sprint-summary";
 import { Badge } from "../../components/ui/badge";
 import { Skeleton } from "../../components/ui/skeleton";
 
@@ -105,6 +107,12 @@ export function SprintDetail({
       <Workload projectId={projectId} sprintId={sprint.id} />
       {canManage && sprint.status !== "completed" && (
         <SprintPlanner projectId={projectId} sprintId={sprint.id} />
+      )}
+      {sprint.status === "active" && (
+        <StandupDigest projectId={projectId} sprintId={sprint.id} />
+      )}
+      {sprint.status === "completed" && (
+        <SprintSummary projectId={projectId} sprintId={sprint.id} />
       )}
       <RetroNotes projectId={projectId} sprint={sprint} canManage={canManage} />
     </div>
