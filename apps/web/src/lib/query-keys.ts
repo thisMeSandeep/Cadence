@@ -13,6 +13,7 @@ export const qk = {
   userProfile: (userId: string) => ["profile", userId] as const,
   notifications: ["notifications"] as const,
   workspaces: ["workspaces"] as const,
+  aiStatus: ["ai", "status"] as const,
 
   workspace: (workspaceId: string) => ({
     detail: ["workspaces", workspaceId] as const,

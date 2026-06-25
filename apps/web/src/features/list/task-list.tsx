@@ -6,6 +6,7 @@ import {
   Filter,
   ListFilter,
   Plus,
+  Sparkles,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -23,6 +24,8 @@ import { useTasks, useUpdateTask } from "../tasks/hooks";
 import type { Task } from "../tasks/hooks";
 import { PriorityBadge, SizeBadge } from "../tasks/badges";
 import { CreateTaskDialog } from "../tasks/create-task-dialog";
+import { TaskWriterDialog } from "../ai/task-writer-dialog";
+import { useAIStatus } from "../ai/use-ai-status";
 import { EmptyState } from "../../components/empty-state";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -102,6 +105,7 @@ export function TaskList({
   const { project, isPending } = useResolvedProject(workspaceSlug, projectKey);
   const projectId = project?.id ?? "";
   const { data: members } = useProjectMembers(projectId);
+  const ai = useAIStatus();
   const filters = {
     status: search.status,
     priority: search.priority,
@@ -239,6 +243,14 @@ export function TaskList({
           </Button>
         )}
         <div className="flex-1" />
+        {ai.configured && (
+          <TaskWriterDialog projectId={projectId}>
+            <Button variant="outline" size="sm">
+              <Sparkles data-icon="inline-start" />
+              Write with AI
+            </Button>
+          </TaskWriterDialog>
+        )}
         <CreateTaskDialog projectId={projectId}>
           <Button size="sm">
             <Plus data-icon="inline-start" />

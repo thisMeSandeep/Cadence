@@ -16,6 +16,7 @@ import { Attachments } from './attachments'
 import { Comments } from './comments'
 import { ActivityFeed } from './activity'
 import { BlockedField } from './task-fields/blocked-field'
+import { ExpandDescriptionButton } from '../ai/expand-description'
 import { Input } from '../../components/ui/input'
 import { Textarea } from '../../components/ui/textarea'
 import { Field, FieldLabel } from '../../components/ui/field'
@@ -66,7 +67,14 @@ export function TaskDetailBody({
     <div className="grid gap-8 md:grid-cols-[1fr_260px]">
       <div className="flex flex-col gap-4">
         <Field>
-          <FieldLabel htmlFor="description">Description</FieldLabel>
+          <div className="flex items-center justify-between">
+            <FieldLabel htmlFor="description">Description</FieldLabel>
+            <ExpandDescriptionButton
+              title={task.title}
+              description={description}
+              onExpanded={setDescription}
+            />
+          </div>
           <Textarea
             id="description"
             value={description}

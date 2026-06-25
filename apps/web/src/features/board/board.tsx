@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowUpDown, Filter, LayoutGrid, Plus, X } from "lucide-react";
+import { ArrowUpDown, Filter, LayoutGrid, Plus, Sparkles, X } from "lucide-react";
 import {
   DndContext,
   DragOverlay,
@@ -19,6 +19,8 @@ import { useTasks } from "../tasks/hooks";
 import type { Task } from "../tasks/hooks";
 import { TaskCard, type TaskAssignee } from "../tasks/task-card";
 import { CreateTaskDialog } from "../tasks/create-task-dialog";
+import { TaskWriterDialog } from "../ai/task-writer-dialog";
+import { useAIStatus } from "../ai/use-ai-status";
 import { BoardColumn } from "./column";
 import { useMoveTask } from "./use-move-task";
 import { EmptyState } from "../../components/empty-state";
@@ -90,6 +92,7 @@ export function Board({
   const projectId = project?.id ?? "";
   const { data: members } = useProjectMembers(projectId);
   const { data: tasks, isPending: tasksPending } = useTasks(projectId, filters);
+  const ai = useAIStatus();
 
   const assignees = useMemo(() => {
     const map = new Map<string, TaskAssignee>();
@@ -218,6 +221,14 @@ export function Board({
           </Button>
         )}
         <div className="flex-1" />
+        {ai.configured && (
+          <TaskWriterDialog projectId={projectId}>
+            <Button variant="outline" size="sm">
+              <Sparkles data-icon="inline-start" />
+              Write with AI
+            </Button>
+          </TaskWriterDialog>
+        )}
         <CreateTaskDialog projectId={projectId}>
           <Button size="sm" className="shadow-xs">
             <Plus data-icon="inline-start" />
