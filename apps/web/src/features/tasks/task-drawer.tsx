@@ -104,13 +104,13 @@ function DrawerPanel({
         role="dialog"
         aria-modal="true"
         aria-label={task ? task.title : 'Task'}
-        className="absolute inset-y-0 right-0 flex w-full max-w-2xl flex-col bg-background shadow-2xl"
+        className="absolute inset-y-0 right-0 flex w-full flex-col bg-background shadow-2xl lg:w-1/2"
         initial={{ x: '100%' }}
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
         transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 40 }}
       >
-        <header className="flex items-start gap-3 border-b px-5 py-4">
+        <header className="flex items-start gap-3 border-b px-8 py-4">
           <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <FileText className="size-5" />
           </span>
@@ -145,7 +145,7 @@ function DrawerPanel({
           </Button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+        <div className="min-h-0 flex-1 overflow-y-auto px-8 py-6">
           {loading || !task ? (
             <Skeleton className="h-96" />
           ) : (
@@ -158,7 +158,7 @@ function DrawerPanel({
           )}
         </div>
 
-        <footer className="flex items-center justify-end gap-2 border-t px-5 py-3">
+        <footer className="flex items-center justify-end gap-2 border-t px-8 py-3">
           <span className="mr-auto text-xs text-muted-foreground">Changes save automatically</span>
           <Button variant="outline" onClick={onClose}>
             Close
