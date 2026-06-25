@@ -5,7 +5,7 @@ import { useWorkspaces } from '../workspaces/queries'
 import { useProjects } from './queries'
 import { CreateProjectDialog } from './create-project-dialog'
 import { projectIconName } from './project-icons'
-import { EmptyState } from '../../components/empty-state'
+import noProjectArt from '../../assets/empty-state/no-project-empty-state.png'
 import { Button } from '../../components/ui/button'
 import { Skeleton } from '../../components/ui/skeleton'
 import {
@@ -40,21 +40,21 @@ export function ProjectsList({ workspaceSlug }: { workspaceSlug: string }) {
   }
 
   if (!projects?.length) {
+    // The illustration already carries the "No projects in this workspace." copy,
+    // so we don't repeat it as a heading — just the artwork and the call to action.
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-5xl items-stretch p-6">
-        <EmptyState
-          variant="no-data"
-          title="No projects yet"
-          description="Create a project to start planning sprints and tasks."
-          action={
-            <CreateProjectDialog workspaceSlug={ws.slug} workspaceId={ws.id}>
-              <Button>
-                <Plus data-icon="inline-start" />
-                Create project
-              </Button>
-            </CreateProjectDialog>
-          }
+      <div className="mx-auto flex min-h-[60vh] max-w-5xl flex-col items-center justify-center gap-6 p-6 text-center">
+        <img
+          src={noProjectArt}
+          alt="No projects in this workspace"
+          className="w-72 max-w-full"
         />
+        <CreateProjectDialog workspaceSlug={ws.slug} workspaceId={ws.id}>
+          <Button>
+            <Plus data-icon="inline-start" />
+            Create project
+          </Button>
+        </CreateProjectDialog>
       </div>
     )
   }

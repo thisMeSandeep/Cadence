@@ -25,6 +25,9 @@ import noNotificationsLight from '../assets/empty/light/no-notifications-light.s
 // TODO: no dark counterpart ships yet — reuse the light art until
 // `no-notifications-dark.svg` is added to src/assets/empty/dark.
 import noNotificationsDark from '../assets/empty/light/no-notifications-light.svg'
+// A standalone illustration (not part of the light/dark SVG pairs). No dark
+// variant ships yet, so reuse it for both modes.
+import noTaskArt from '../assets/empty-state/no-task-empty-state.png'
 
 const ILLUSTRATIONS = {
   'no-data': { light: noDataLight, dark: noDataDark },
@@ -33,6 +36,7 @@ const ILLUSTRATIONS = {
   'no-conversation': { light: noConversationLight, dark: noConversationDark },
   'empty-trash': { light: emptyTrashLight, dark: emptyTrashDark },
   'no-notifications': { light: noNotificationsLight, dark: noNotificationsDark },
+  'no-task': { light: noTaskArt, dark: noTaskArt },
 } as const
 
 export type EmptyVariant = keyof typeof ILLUSTRATIONS

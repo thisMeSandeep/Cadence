@@ -11,7 +11,7 @@ export type ProjectIcon = {
 
 export const PROJECT_ICONS: ProjectIcon[] = [
   { id: "rocket", label: "Rocket", icon: "fluent-emoji-flat:rocket" },
-  { id: "target", label: "Target", icon: "fluent-emoji-flat:direct-hit" },
+  { id: "target", label: "Target", icon: "fluent-emoji-flat:bullseye" },
   { id: "idea", label: "Idea", icon: "fluent-emoji-flat:light-bulb" },
   { id: "gear", label: "Operations", icon: "fluent-emoji-flat:gear" },
   { id: "package", label: "Package", icon: "fluent-emoji-flat:package" },

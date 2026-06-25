@@ -252,7 +252,7 @@ export function TaskList({
       ) : (tasks?.length ?? 0) === 0 && !hasFilters ? (
         <div className="flex min-h-[50vh] items-stretch">
           <EmptyState
-            variant="no-data"
+            variant="no-task"
             title="No tasks yet"
             description="Create a task to see it here."
             action={

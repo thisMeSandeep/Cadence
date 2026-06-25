@@ -10,7 +10,6 @@ import {
   PanelLeft,
   PanelLeftClose,
   Search,
-  Settings,
   SlidersHorizontal,
   Sparkles,
   Users,
@@ -25,17 +24,16 @@ import { Button } from "./ui/button";
 import { Skeleton } from "./ui/skeleton";
 import { cn } from "../lib/utils";
 
-const mainItems = [
-  { label: "Settings", icon: Settings, to: "/" },
-] as const;
-
 const workspaceItems = [
-  { label: "Home", icon: "fluent-emoji-flat:house", to: "/$workspaceSlug" },
-  { label: "My tasks", icon: "fluent-emoji-flat:direct-hit", to: "/my-tasks" },
+  // Home matches the workspace root exactly so it isn't left highlighted while
+  // you're on a project sub-route — keeping all three items' active behaviour consistent.
+  { label: "Home", icon: "fluent-emoji-flat:house", to: "/$workspaceSlug", exact: true },
+  { label: "My tasks", icon: "fluent-emoji-flat:bullseye", to: "/my-tasks", exact: false },
   {
     label: "Team",
     icon: "fluent-emoji-flat:busts-in-silhouette",
     to: "/$workspaceSlug/members",
+    exact: false,
   },
 ] as const;
 
@@ -104,20 +102,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav className="flex flex-1 flex-col gap-7 overflow-y-auto px-3 py-4">
-          <div className="flex flex-col gap-0.5">
-            {mainItems.map((item) => (
-              <SidebarLink
-                key={item.label}
-                to={item.to}
-                label={item.label}
-                icon={item.icon}
-              />
-            ))}
-          </div>
-
           <div className="flex flex-col gap-1.5">
             <SectionLabel label="Workspace" />
-            <div className="flex flex-col gap-0.5">
+            <div className="flex flex-col gap-1">
               {workspaceItems.map((item) =>
                 item.to === "/my-tasks" ? (
                   <SidebarLink
@@ -125,6 +112,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     to={item.to}
                     label={item.label}
                     iconifyIcon={item.icon}
+                    exact={item.exact}
                   />
                 ) : workspaceSlug ? (
                   <SidebarLink
@@ -133,6 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     params={{ workspaceSlug }}
                     label={item.label}
                     iconifyIcon={item.icon}
+                    exact={item.exact}
                   />
                 ) : null,
               )}
@@ -273,17 +262,20 @@ function SidebarLink({
   label,
   icon: LucideIcon,
   iconifyIcon,
+  exact = false,
 }: {
   to: string;
   params?: Record<string, string>;
   label: string;
   icon?: ComponentType<{ className?: string }>;
   iconifyIcon?: string;
+  exact?: boolean;
 }) {
   return (
     <Link
       to={to}
       params={params}
+      activeOptions={{ exact }}
       activeProps={{
         className: "bg-sidebar-accent text-sidebar-accent-foreground",
       }}

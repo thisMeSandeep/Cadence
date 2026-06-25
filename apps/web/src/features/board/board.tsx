@@ -231,7 +231,7 @@ export function Board({
       ) : total === 0 && !hasFilters ? (
         <div className="flex min-h-[50vh] items-stretch">
           <EmptyState
-            variant="no-data"
+            variant="no-task"
             title="No tasks yet"
             description="Create your first task to get the board going."
             action={
