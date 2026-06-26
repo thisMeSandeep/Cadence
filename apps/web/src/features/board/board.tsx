@@ -25,6 +25,7 @@ import { BoardColumn } from "./column";
 import { useMoveTask } from "./use-move-task";
 import { EmptyState } from "../../components/empty-state";
 import { Button } from "../../components/ui/button";
+import { AiWorkflowButton } from "../../components/custom-components/ai-workflow-button";
 import { Skeleton } from "../../components/ui/skeleton";
 import {
   Select,
@@ -223,10 +224,7 @@ export function Board({
         <div className="flex-1" />
         {ai.configured && (
           <TaskWriterDialog projectId={projectId}>
-            <Button variant="outline" size="sm">
-              <Sparkles data-icon="inline-start" />
-              Write with AI
-            </Button>
+            <AiWorkflowButton title="Write with AI" icon={Sparkles} className="h-8" />
           </TaskWriterDialog>
         )}
         <CreateTaskDialog projectId={projectId}>

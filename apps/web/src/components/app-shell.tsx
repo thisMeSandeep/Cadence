@@ -9,9 +9,9 @@ import {
   LayoutDashboard,
   PanelLeft,
   PanelLeftClose,
+  Rocket,
   Search,
   SlidersHorizontal,
-  Sparkles,
   Users,
 } from "lucide-react";
 import { useWorkspaces } from "../features/workspaces/queries";
@@ -51,7 +51,7 @@ const projectViews = [
   { label: "Backlog", icon: Inbox, to: "/$workspaceSlug/$projectKey/backlog" },
   {
     label: "Sprints",
-    icon: Sparkles,
+    icon: Rocket,
     to: "/$workspaceSlug/$projectKey/sprints",
   },
   { label: "Team", icon: Users, to: "/$workspaceSlug/$projectKey/team" },

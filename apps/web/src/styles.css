@@ -201,6 +201,20 @@ body {
   border-width: 0.5px;
 }
 
+/* Rotating conic-gradient border, used by AiWorkflowButton.
+   @property lets the angle animate (a plain CSS var can't be tweened). */
+@property --ai-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes ai-border-spin {
+  to {
+    --ai-border-angle: 360deg;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
