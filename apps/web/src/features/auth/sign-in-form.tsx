@@ -5,8 +5,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import { authClient } from '../../lib/auth-client'
 import { qk } from '../../lib/query-keys'
 import { signInSchema, type SignInValues } from './schemas'
+import { SocialSignIn } from './social-sign-in'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
+import { PasswordInput } from '../../components/ui/password-input'
 import { Spinner } from '../../components/ui/spinner'
 import {
   Card,
@@ -37,8 +39,19 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
   })
 
   const onSubmit = handleSubmit(async (values) => {
-    const { error } = await authClient.signIn.email(values)
+    // If sign-in is blocked by an unverified email, Better Auth resends the link; this
+    // is where that link returns the browser (web origin, not the API).
+    const callbackURL = new URL(redirectTo ?? '/', window.location.origin).toString()
+    const { error } = await authClient.signIn.email({ ...values, callbackURL })
     if (error) {
+      // An unverified email blocks sign-in; Better Auth resends a fresh link, so say so.
+      if (error.code === 'EMAIL_NOT_VERIFIED') {
+        setError('root', {
+          message:
+            'Please verify your email first — we just sent you a new verification link.',
+        })
+        return
+      }
       // Better Auth reports a single message (no per-field errors here).
       setError('root', { message: error.message ?? 'Could not sign in' })
       return
@@ -54,7 +67,7 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
         <CardDescription>Welcome back to Cadence.</CardDescription>
       </CardHeader>
       <form onSubmit={onSubmit}>
-        <CardContent>
+        <CardContent className="pb-6">
           <FieldGroup>
             {errors.root && <FieldError errors={[errors.root]} />}
             <Field data-invalid={!!errors.email}>
@@ -70,9 +83,8 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
             </Field>
             <Field data-invalid={!!errors.password}>
               <FieldLabel htmlFor="password">Password</FieldLabel>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
                 autoComplete="current-password"
                 aria-invalid={!!errors.password}
                 {...register('password')}
@@ -86,6 +98,7 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
             {isSubmitting && <Spinner data-icon="inline-start" />}
             Sign in
           </Button>
+          <SocialSignIn redirectTo={redirectTo} />
           <p className="text-center text-sm text-muted-foreground">
             No account?{' '}
             <Link to="/signup" className="underline underline-offset-4">

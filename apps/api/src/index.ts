@@ -42,6 +42,15 @@ app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 app.get("/health", (c) => c.json({ status: "ok" }));
 
+// Which social providers are configured, so the login/sign-up UI only shows buttons
+// that will actually work. Public: the login page reads this before any session exists.
+app.get("/auth/providers", (c) =>
+  c.json({
+    google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+    github: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
+  }),
+);
+
 app.get("/health/db", async (c) => {
   try {
     await db.execute(sql`select 1`);

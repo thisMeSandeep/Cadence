@@ -26,6 +26,15 @@ export async function sendEmail(opts: { to: string; subject: string; html: strin
   logger.info({ to: opts.to, id: data?.id }, "email sent");
 }
 
+export async function sendVerificationEmail(opts: { to: string; url: string }) {
+  await sendEmail({
+    to: opts.to,
+    subject: "Verify your email for Cadence",
+    html: `<p>Confirm your email address to finish setting up your Cadence account.</p>
+<p><a href="${opts.url}">Verify email</a></p>`,
+  });
+}
+
 export async function sendInvitationEmail(opts: {
   to: string;
   workspaceName: string;

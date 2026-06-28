@@ -14,6 +14,7 @@ export const qk = {
   notifications: ["notifications"] as const,
   workspaces: ["workspaces"] as const,
   aiStatus: ["ai", "status"] as const,
+  authProviders: ["auth", "providers"] as const,
 
   workspace: (workspaceId: string) => ({
     detail: ["workspaces", workspaceId] as const,

@@ -8,6 +8,12 @@ const envSchema = z.object({
   DATABASE_URL: z.url(),
   BETTER_AUTH_SECRET: z.string().min(1),
   BETTER_AUTH_URL: z.url(),
+  // Social login is optional: a provider is only enabled when both of its credentials
+  // are set, so email/password keeps working with none of these configured.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GITHUB_CLIENT_ID: z.string().optional(),
+  GITHUB_CLIENT_SECRET: z.string().optional(),
   // Email is optional: without a Resend key, invites still work — the link is returned
   // in the API response and emails are logged instead of sent.
   RESEND_API_KEY: z.string().optional(),

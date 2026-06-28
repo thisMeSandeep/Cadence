@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 import { SignInForm } from '../../features/auth/sign-in-form'
+import { AuthLayout } from '../../features/auth/auth-layout'
 
 // `redirect` carries the path the auth guard bounced from, so sign-in can return
 // the user there.
@@ -16,8 +17,8 @@ export const Route = createFileRoute('/login/')({
 function RouteComponent() {
   const { redirect } = Route.useSearch()
   return (
-    <div className="flex min-h-svh items-center justify-center p-6">
+    <AuthLayout>
       <SignInForm redirectTo={redirect} />
-    </div>
+    </AuthLayout>
   )
 }

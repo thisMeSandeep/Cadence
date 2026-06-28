@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 import { SignUpForm } from '../../features/auth/sign-up-form'
+import { AuthLayout } from '../../features/auth/auth-layout'
 
 const searchSchema = z.object({
   redirect: z.string().optional(),
@@ -14,8 +15,8 @@ export const Route = createFileRoute('/signup/')({
 function RouteComponent() {
   const { redirect } = Route.useSearch()
   return (
-    <div className="flex min-h-svh items-center justify-center p-6">
+    <AuthLayout>
       <SignUpForm redirectTo={redirect} />
-    </div>
+    </AuthLayout>
   )
 }
