@@ -30,6 +30,10 @@ function AvatarImage({
   return (
     <AvatarPrimitive.Image
       data-slot="avatar-image"
+      // Google avatar URLs (lh3.googleusercontent.com) 403 when a referrer is sent,
+      // which makes Radix silently fall back to initials. Suppress it by default so
+      // social-login images load everywhere; callers can still override.
+      referrerPolicy="no-referrer"
       className={cn(
         "aspect-square size-full rounded-full object-cover",
         className

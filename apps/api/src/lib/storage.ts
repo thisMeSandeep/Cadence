@@ -9,19 +9,26 @@ const configured = Boolean(
   env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET,
 );
 
-// Credentials passed explicitly on every upload/destroy call. We don't rely on the
-// SDK's global singleton config: under `bun --hot` app modules are re-evaluated while
-// the cloudinary dependency keeps its own (possibly stale) singleton, so the global
-// config set at init isn't reliably seen at request time and the request goes out
-// unsigned ("Upload preset must be specified"). Passing creds per-call always signs.
 const credentials = {
   cloud_name: env.CLOUDINARY_CLOUD_NAME,
   api_key: env.CLOUDINARY_API_KEY,
   api_secret: env.CLOUDINARY_API_SECRET,
+  secure: true,
 };
 
-if (configured) {
+// The SDK signs each request from its global singleton config — it reads api_secret
+// from there, not from per-call upload options. So we configure it globally. We also
+// re-apply this right before every call: under `bun --hot` our module is re-evaluated
+// while the cloudinary dependency keeps its persistent singleton, which can leave the
+// config stale (or unset) at request time and send the request unsigned, which
+// Cloudinary rejects with "Upload preset must be specified". Re-applying is cheap and
+// makes signing deterministic.
+function ensureConfigured() {
   cloudinary.config(credentials);
+}
+
+if (configured) {
+  ensureConfigured();
   logger.info("Cloudinary configured (signed uploads enabled)");
 } else if (env.CLOUDINARY_CLOUD_NAME || env.CLOUDINARY_API_KEY || env.CLOUDINARY_API_SECRET) {
   // Partial config: some keys set but not all. A signed upload can't be built, and
@@ -59,11 +66,11 @@ export async function uploadAvatar(opts: {
     logger.warn({ folder }, "avatar not uploaded (Cloudinary not configured)");
     return { url: `stub://${folder}/${opts.userId}`, publicId: "" };
   }
+  ensureConfigured();
   const result = await new Promise<{ secure_url: string; public_id: string }>(
     (resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
         {
-          ...credentials,
           folder,
           public_id: opts.userId,
           overwrite: true,
@@ -100,10 +107,11 @@ export async function uploadAttachment(opts: {
     return { url: `stub://${folder}/${opts.filename}`, publicId: "" };
   }
 
+  ensureConfigured();
   // resource_type "auto" lets Cloudinary handle images, video, and raw files alike.
   const result = await new Promise<{ secure_url: string; public_id: string }>((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { ...credentials, folder, resource_type: "auto", use_filename: true, unique_filename: true },
+      { folder, resource_type: "auto", use_filename: true, unique_filename: true },
       (error, res) => {
         if (error || !res) reject(error ?? new Error("Upload failed"));
         else resolve(res);
@@ -124,8 +132,8 @@ function resourceTypeFromUrl(url: string): "image" | "video" | "raw" {
 
 export async function deleteAttachment(publicId: string, url: string) {
   if (!configured || !publicId) return;
+  ensureConfigured();
   await cloudinary.uploader.destroy(publicId, {
-    ...credentials,
     resource_type: resourceTypeFromUrl(url),
   });
 }
