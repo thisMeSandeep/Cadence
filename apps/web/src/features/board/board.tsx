@@ -7,8 +7,10 @@ import {
   KeyboardSensor,
   PointerSensor,
   closestCorners,
+  pointerWithin,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
@@ -57,6 +59,15 @@ const PRIORITY_RANK: Record<Priority, number> = {
 };
 const PRIORITIES: Priority[] = ["critical", "high", "medium", "low"];
 const ALL = "all"; // Select sentinel — Radix items can't have empty values.
+
+// Target the column under the pointer, not the one closest to the dragged card's box.
+// With closestCorners a short drag resolves back to the origin column, so the move
+// silently no-ops and the card snaps home. Fall back to closestCorners only when the
+// pointer is between columns (a gap), where pointerWithin finds nothing.
+const boardCollision: CollisionDetection = (args) => {
+  const byPointer = pointerWithin(args);
+  return byPointer.length > 0 ? byPointer : closestCorners(args);
+};
 
 // Group tasks by status, ordered within a column by priority then creation.
 function groupByStatus(tasks: Task[]) {
@@ -256,12 +267,12 @@ export function Board({
       ) : (
         <DndContext
           sensors={sensors}
-          collisionDetection={closestCorners}
+          collisionDetection={boardCollision}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
           onDragCancel={() => setActiveId(null)}
         >
-          <div className="flex gap-3 overflow-x-auto pb-4">
+          <div className="scrollbar-thin flex gap-3 overflow-x-auto pb-4">
             {COLUMNS.map((col) => (
               <BoardColumn
                 key={col.status}
