@@ -52,7 +52,7 @@ taskRoutes.post("/", requireProjectWrite, validate("json", createTaskSchema), as
   await assertRefs(project.id, input);
   const task = await createTask(project.id, getUser(c).id, input);
   await recordActivity(task.id, getUser(c).id, "created");
-  await publishTaskEvent("created", task);
+  void publishTaskEvent("created", task);
   if (task.assigneeId) {
     await notify({
       type: "task_assigned",
@@ -89,7 +89,7 @@ taskRoutes.put(
     const after = await setTaskSprint(project.id, taskId, sprintId);
     if (!after) throw new HttpError(404, "Task not found");
     await recordTaskChanges(getUser(c).id, before, after);
-    await publishTaskEvent("moved", after);
+    void publishTaskEvent("moved", after);
     return c.json(after);
   },
 );
@@ -120,7 +120,7 @@ taskRoutes.patch(
     const after = await updateTaskInProject(project.id, taskId, patch);
     if (!after) throw new HttpError(404, "Task not found");
     await recordTaskChanges(getUser(c).id, before, after);
-    await publishTaskEvent("updated", after);
+    void publishTaskEvent("updated", after);
 
     const actorId = getUser(c).id;
     if (after.assigneeId && after.assigneeId !== before.assigneeId) {
@@ -154,6 +154,6 @@ taskRoutes.patch(
 taskRoutes.delete("/:taskId", requireProjectWrite, async (c) => {
   const deleted = await deleteTaskInProject(getProjectFromContext(c).id, c.req.param("taskId"));
   if (!deleted) throw new HttpError(404, "Task not found");
-  await publishTaskEvent("deleted", deleted);
+  void publishTaskEvent("deleted", deleted);
   return c.body(null, 204);
 });

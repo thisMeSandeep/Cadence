@@ -129,11 +129,11 @@ export function Backlog({
       </div>
 
       <div className="grid min-h-0 gap-4 lg:grid-cols-2">
-        {/* Backlog column */}
+        {/* Unplanned column — tasks not committed to any sprint (sprintId null). */}
         <section className="flex min-h-0 flex-col gap-3 rounded-lg border bg-muted/20 p-3">
           <h2 className="flex items-center gap-2 px-1 text-sm font-medium">
             <Inbox className="size-4 text-muted-foreground" />
-            Backlog pool
+            Unplanned
             <span className="text-xs text-muted-foreground">
               {backlog?.length ?? 0}
             </span>
@@ -144,7 +144,7 @@ export function Backlog({
             <div className="flex min-h-64 items-stretch">
               <EmptyState
                 variant="empty-trash"
-                title="Backlog is empty"
+                title="Nothing unplanned"
                 description="Every task is committed to a sprint, or none have been created yet."
               />
             </div>

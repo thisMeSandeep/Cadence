@@ -13,12 +13,30 @@ export async function publishToUsers(userIds: Iterable<string>, message: SSEMess
     if (seen.has(userId)) continue;
     seen.add(userId);
     for (const conn of connectionsFor(userId)) {
+      // A half-open connection (e.g. one the dev server cut, surfacing as
+      // ERR_INCOMPLETE_CHUNKED_ENCODING in the browser) can leave writeSSE pending
+      // forever rather than throwing. Skip aborted streams and cap every write, so a
+      // dead connection is dropped instead of stalling the whole fan-out.
+      if (conn.stream.aborted) {
+        removeConnection(userId, conn);
+        continue;
+      }
       try {
-        await conn.stream.writeSSE(payload);
+        await withTimeout(conn.stream.writeSSE(payload), 1000);
       } catch {
-        // The client went away mid-write; drop the connection.
+        // The client went away mid-write (or stalled); drop the connection.
         removeConnection(userId, conn);
       }
     }
   }
+}
+
+// Reject after `ms` so a stalled SSE write can't block the fan-out indefinitely.
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error("sse write timed out")), ms),
+    ),
+  ]);
 }

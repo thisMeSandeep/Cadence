@@ -1,4 +1,4 @@
-import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, useLocation } from "@tanstack/react-router";
 import { z } from "zod";
 import { Icon } from "@iconify/react";
 import { Settings, Star, UserPlus } from "lucide-react";
@@ -62,8 +62,12 @@ function Layout() {
     projectKey,
   );
   const { data: members } = useProjectMembers(project?.id ?? "");
+  // Anchor the close to the actual current path (e.g. /list, /risks). Without `to`,
+  // navigate resolves to this layout route's path, which the index redirects to /board —
+  // so closing would teleport off whichever view the drawer was opened over.
+  const { pathname } = useLocation();
   const closeTask = () =>
-    navigate({ search: (prev) => ({ ...prev, task: undefined }) });
+    navigate({ to: pathname, search: (prev) => ({ ...prev, task: undefined }) });
 
   if (isPending) {
     return <Skeleton className="m-6 h-40" />;
