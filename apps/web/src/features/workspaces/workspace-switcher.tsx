@@ -84,7 +84,7 @@ export function WorkspaceSwitcher() {
             Create workspace
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link to="/">
+            <Link to="/home">
               <LayoutGrid data-icon="inline-start" />
               All workspaces
             </Link>

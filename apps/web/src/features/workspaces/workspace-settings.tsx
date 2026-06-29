@@ -108,7 +108,7 @@ function SettingsForm({
     try {
       await remove.mutateAsync(workspaceId)
       toast.success('Workspace deleted')
-      navigate({ to: '/' })
+      navigate({ to: '/home' })
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : 'Could not delete workspace')
     }

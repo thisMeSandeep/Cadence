@@ -90,7 +90,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex h-svh w-72 flex-col">
         <div className="flex h-16 items-center gap-3 px-4">
           <Link
-            to="/"
+            to="/home"
             className="flex size-8 items-center justify-center rounded-md bg-foreground text-sm font-semibold text-background"
           >
             C
@@ -162,7 +162,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Skeleton className="h-9" />
           ) : (
             <Link
-              to="/"
+              to="/home"
               className="flex items-center gap-3 rounded-md px-2 py-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent"
             >
               <span className="flex size-7 items-center justify-center rounded-md bg-muted text-xs font-medium">

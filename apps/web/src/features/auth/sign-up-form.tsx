@@ -43,7 +43,7 @@ export function SignUpForm({ redirectTo }: { redirectTo?: string }) {
   const onSubmit = handleSubmit(async (values) => {
     // Where the verification link returns the browser — an absolute URL on the web
     // origin so a verified user lands back in the app, not on the API.
-    const callbackURL = new URL(redirectTo ?? '/', window.location.origin).toString()
+    const callbackURL = new URL(redirectTo ?? '/home', window.location.origin).toString()
     const { error } = await authClient.signUp.email({ ...values, callbackURL })
     if (error) {
       setError('root', { message: error.message ?? 'Could not create account' })
@@ -55,7 +55,7 @@ export function SignUpForm({ redirectTo }: { redirectTo?: string }) {
     const { data: session } = await authClient.getSession()
     if (session?.user) {
       await queryClient.invalidateQueries({ queryKey: qk.me })
-      navigate({ to: redirectTo ?? '/' })
+      navigate({ to: redirectTo ?? '/home' })
       return
     }
     setVerificationSent(true)

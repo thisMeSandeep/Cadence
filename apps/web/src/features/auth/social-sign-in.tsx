@@ -20,7 +20,7 @@ export function SocialSignIn({ redirectTo }: { redirectTo?: string }) {
   const signIn = async (provider: Provider) => {
     setPending(provider)
     // Absolute URL on the web origin so we land back inside the app, not the API.
-    const callbackURL = new URL(redirectTo ?? '/', window.location.origin).toString()
+    const callbackURL = new URL(redirectTo ?? '/home', window.location.origin).toString()
     const { error } = await authClient.signIn.social({ provider, callbackURL })
     // On success the browser has already navigated away; this only runs on failure.
     if (error) setPending(null)

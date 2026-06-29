@@ -10,12 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthedRouteRouteImport } from './routes/_authed/route'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as SignupIndexRouteImport } from './routes/signup/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
-import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedWorkspaceSlugRouteRouteImport } from './routes/_authed/$workspaceSlug/route'
 import { Route as InviteTokenIndexRouteImport } from './routes/invite/$token/index'
 import { Route as AuthedMyTasksIndexRouteImport } from './routes/_authed/my-tasks/index'
+import { Route as AuthedHomeIndexRouteImport } from './routes/_authed/home/index'
 import { Route as AuthedAccountIndexRouteImport } from './routes/_authed/account/index'
 import { Route as AuthedWorkspaceSlugIndexRouteImport } from './routes/_authed/$workspaceSlug/index'
 import { Route as AuthedWorkspaceSlugProjectKeyRouteRouteImport } from './routes/_authed/$workspaceSlug/$projectKey/route'
@@ -37,6 +38,11 @@ const AuthedRouteRoute = AuthedRouteRouteImport.update({
   id: '/_authed',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupIndexRoute = SignupIndexRouteImport.update({
   id: '/signup/',
   path: '/signup/',
@@ -46,11 +52,6 @@ const LoginIndexRoute = LoginIndexRouteImport.update({
   id: '/login/',
   path: '/login/',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AuthedIndexRoute = AuthedIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthedRouteRoute,
 } as any)
 const AuthedWorkspaceSlugRouteRoute =
   AuthedWorkspaceSlugRouteRouteImport.update({
@@ -66,6 +67,11 @@ const InviteTokenIndexRoute = InviteTokenIndexRouteImport.update({
 const AuthedMyTasksIndexRoute = AuthedMyTasksIndexRouteImport.update({
   id: '/my-tasks/',
   path: '/my-tasks/',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedHomeIndexRoute = AuthedHomeIndexRouteImport.update({
+  id: '/home/',
+  path: '/home/',
   getParentRoute: () => AuthedRouteRoute,
 } as any)
 const AuthedAccountIndexRoute = AuthedAccountIndexRouteImport.update({
@@ -164,13 +170,14 @@ const AuthedWorkspaceSlugProjectKeySprintsSprintIdIndexRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AuthedIndexRoute
+  '/': typeof IndexRoute
   '/$workspaceSlug': typeof AuthedWorkspaceSlugRouteRouteWithChildren
   '/login/': typeof LoginIndexRoute
   '/signup/': typeof SignupIndexRoute
   '/$workspaceSlug/$projectKey': typeof AuthedWorkspaceSlugProjectKeyRouteRouteWithChildren
   '/$workspaceSlug/': typeof AuthedWorkspaceSlugIndexRoute
   '/account/': typeof AuthedAccountIndexRoute
+  '/home/': typeof AuthedHomeIndexRoute
   '/my-tasks/': typeof AuthedMyTasksIndexRoute
   '/invite/$token/': typeof InviteTokenIndexRoute
   '/$workspaceSlug/$projectKey/': typeof AuthedWorkspaceSlugProjectKeyIndexRoute
@@ -188,11 +195,12 @@ export interface FileRoutesByFullPath {
   '/$workspaceSlug/$projectKey/tasks/$taskId/': typeof AuthedWorkspaceSlugProjectKeyTasksTaskIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof AuthedIndexRoute
+  '/': typeof IndexRoute
   '/login': typeof LoginIndexRoute
   '/signup': typeof SignupIndexRoute
   '/$workspaceSlug': typeof AuthedWorkspaceSlugIndexRoute
   '/account': typeof AuthedAccountIndexRoute
+  '/home': typeof AuthedHomeIndexRoute
   '/my-tasks': typeof AuthedMyTasksIndexRoute
   '/invite/$token': typeof InviteTokenIndexRoute
   '/$workspaceSlug/$projectKey': typeof AuthedWorkspaceSlugProjectKeyIndexRoute
@@ -211,14 +219,15 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/_authed': typeof AuthedRouteRouteWithChildren
   '/_authed/$workspaceSlug': typeof AuthedWorkspaceSlugRouteRouteWithChildren
-  '/_authed/': typeof AuthedIndexRoute
   '/login/': typeof LoginIndexRoute
   '/signup/': typeof SignupIndexRoute
   '/_authed/$workspaceSlug/$projectKey': typeof AuthedWorkspaceSlugProjectKeyRouteRouteWithChildren
   '/_authed/$workspaceSlug/': typeof AuthedWorkspaceSlugIndexRoute
   '/_authed/account/': typeof AuthedAccountIndexRoute
+  '/_authed/home/': typeof AuthedHomeIndexRoute
   '/_authed/my-tasks/': typeof AuthedMyTasksIndexRoute
   '/invite/$token/': typeof InviteTokenIndexRoute
   '/_authed/$workspaceSlug/$projectKey/': typeof AuthedWorkspaceSlugProjectKeyIndexRoute
@@ -245,6 +254,7 @@ export interface FileRouteTypes {
     | '/$workspaceSlug/$projectKey'
     | '/$workspaceSlug/'
     | '/account/'
+    | '/home/'
     | '/my-tasks/'
     | '/invite/$token/'
     | '/$workspaceSlug/$projectKey/'
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/$workspaceSlug'
     | '/account'
+    | '/home'
     | '/my-tasks'
     | '/invite/$token'
     | '/$workspaceSlug/$projectKey'
@@ -284,14 +295,15 @@ export interface FileRouteTypes {
     | '/$workspaceSlug/$projectKey/tasks/$taskId'
   id:
     | '__root__'
+    | '/'
     | '/_authed'
     | '/_authed/$workspaceSlug'
-    | '/_authed/'
     | '/login/'
     | '/signup/'
     | '/_authed/$workspaceSlug/$projectKey'
     | '/_authed/$workspaceSlug/'
     | '/_authed/account/'
+    | '/_authed/home/'
     | '/_authed/my-tasks/'
     | '/invite/$token/'
     | '/_authed/$workspaceSlug/$projectKey/'
@@ -310,6 +322,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   AuthedRouteRoute: typeof AuthedRouteRouteWithChildren
   LoginIndexRoute: typeof LoginIndexRoute
   SignupIndexRoute: typeof SignupIndexRoute
@@ -325,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup/': {
       id: '/signup/'
       path: '/signup'
@@ -338,13 +358,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/login/'
       preLoaderRoute: typeof LoginIndexRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_authed/': {
-      id: '/_authed/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof AuthedIndexRouteImport
-      parentRoute: typeof AuthedRouteRoute
     }
     '/_authed/$workspaceSlug': {
       id: '/_authed/$workspaceSlug'
@@ -365,6 +378,13 @@ declare module '@tanstack/react-router' {
       path: '/my-tasks'
       fullPath: '/my-tasks/'
       preLoaderRoute: typeof AuthedMyTasksIndexRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/home/': {
+      id: '/_authed/home/'
+      path: '/home'
+      fullPath: '/home/'
+      preLoaderRoute: typeof AuthedHomeIndexRouteImport
       parentRoute: typeof AuthedRouteRoute
     }
     '/_authed/account/': {
@@ -548,16 +568,16 @@ const AuthedWorkspaceSlugRouteRouteWithChildren =
 
 interface AuthedRouteRouteChildren {
   AuthedWorkspaceSlugRouteRoute: typeof AuthedWorkspaceSlugRouteRouteWithChildren
-  AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedAccountIndexRoute: typeof AuthedAccountIndexRoute
+  AuthedHomeIndexRoute: typeof AuthedHomeIndexRoute
   AuthedMyTasksIndexRoute: typeof AuthedMyTasksIndexRoute
   AuthedUUserIdIndexRoute: typeof AuthedUUserIdIndexRoute
 }
 
 const AuthedRouteRouteChildren: AuthedRouteRouteChildren = {
   AuthedWorkspaceSlugRouteRoute: AuthedWorkspaceSlugRouteRouteWithChildren,
-  AuthedIndexRoute: AuthedIndexRoute,
   AuthedAccountIndexRoute: AuthedAccountIndexRoute,
+  AuthedHomeIndexRoute: AuthedHomeIndexRoute,
   AuthedMyTasksIndexRoute: AuthedMyTasksIndexRoute,
   AuthedUUserIdIndexRoute: AuthedUUserIdIndexRoute,
 }
@@ -567,6 +587,7 @@ const AuthedRouteRouteWithChildren = AuthedRouteRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   AuthedRouteRoute: AuthedRouteRouteWithChildren,
   LoginIndexRoute: LoginIndexRoute,
   SignupIndexRoute: SignupIndexRoute,

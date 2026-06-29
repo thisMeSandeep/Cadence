@@ -41,7 +41,7 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
   const onSubmit = handleSubmit(async (values) => {
     // If sign-in is blocked by an unverified email, Better Auth resends the link; this
     // is where that link returns the browser (web origin, not the API).
-    const callbackURL = new URL(redirectTo ?? '/', window.location.origin).toString()
+    const callbackURL = new URL(redirectTo ?? '/home', window.location.origin).toString()
     const { error } = await authClient.signIn.email({ ...values, callbackURL })
     if (error) {
       // An unverified email blocks sign-in; Better Auth resends a fresh link, so say so.
@@ -57,7 +57,7 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
       return
     }
     await queryClient.invalidateQueries({ queryKey: qk.me })
-    navigate({ to: redirectTo ?? '/' })
+    navigate({ to: redirectTo ?? '/home' })
   })
 
   return (

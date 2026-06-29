@@ -37,7 +37,7 @@ export function AcceptInvite({ token }: { token: string }) {
         queryFn: () => apiFetch<Workspace[]>('/workspaces'),
       })
       const ws = workspaces.find((w) => w.id === membership.workspaceId)
-      navigate(ws ? { to: '/$workspaceSlug', params: { workspaceSlug: ws.slug } } : { to: '/' })
+      navigate(ws ? { to: '/$workspaceSlug', params: { workspaceSlug: ws.slug } } : { to: '/home' })
     },
   })
 
