@@ -9,7 +9,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "../../components/ui/popover"
-import { ScrollArea } from "../../components/ui/scroll-area"
 import { EmptyState } from "../../components/empty-state"
 import {
   useNotifications,
@@ -51,7 +50,16 @@ export function NotificationBell() {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-0">
+      {/* The bell sits in the far-left sidebar, so open to the right of it (not
+          downward, which would run off the left edge). collisionPadding keeps it
+          on-screen if there's no room. */}
+      <PopoverContent
+        side="right"
+        align="start"
+        sideOffset={8}
+        collisionPadding={12}
+        className="w-80 p-0"
+      >
         <div className="flex items-center justify-between border-b px-3 py-2">
           <span className="text-sm font-semibold">Notifications</span>
           {count > 0 && (
@@ -74,7 +82,7 @@ export function NotificationBell() {
             className="px-6 py-8"
           />
         ) : (
-          <ScrollArea className="max-h-[24rem]">
+          <div className="scrollbar-thin max-h-[24rem] overflow-y-auto overscroll-contain">
             <ul className="divide-y">
               {notifications.map((n) => (
                 <NotificationItem
@@ -88,7 +96,7 @@ export function NotificationBell() {
                 />
               ))}
             </ul>
-          </ScrollArea>
+          </div>
         )}
       </PopoverContent>
     </Popover>
