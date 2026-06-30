@@ -8,7 +8,7 @@ import type {
   UpdateTaskInput,
 } from '@cadence/types'
 import { apiFetch } from '../../lib/api'
-import { qk } from '../../lib/query-keys'
+import { qk, isTaskListKey } from '../../lib/query-keys'
 
 export type Task = {
   id: string
@@ -84,7 +84,10 @@ export function useUpdateTask(projectId: string) {
         queryClient.cancelQueries({ queryKey: listsKey }),
         queryClient.cancelQueries({ queryKey: detailKey }),
       ])
-      const lists = queryClient.getQueriesData<Task[]>({ queryKey: listsKey })
+      // Only list keys — the detail entry shares the `tasks` prefix but isn't an array.
+      const lists = queryClient.getQueriesData<Task[]>({
+        predicate: (q) => isTaskListKey(projectId, q.queryKey),
+      })
       const detail = queryClient.getQueryData<Task>(detailKey)
       for (const [key, list] of lists) {
         if (!list) continue

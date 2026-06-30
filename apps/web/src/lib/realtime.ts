@@ -1,5 +1,5 @@
-import type { QueryClient, QueryKey } from "@tanstack/react-query"
-import { qk } from "./query-keys"
+import type { QueryClient } from "@tanstack/react-query"
+import { qk, isTaskListKey } from "./query-keys"
 import type { Task } from "../features/tasks/hooks"
 import type { Notification } from "../features/notifications/queries"
 
@@ -19,7 +19,7 @@ export function applyBoardEvent(queryClient: QueryClient, { action, task }: Boar
   const detailKey = qk.project(projectId).task(id).detail
 
   if (action === "deleted") {
-    patchLists(queryClient, listsKey, (list) => list.filter((t) => t.id !== id))
+    patchLists(queryClient, projectId, (list) => list.filter((t) => t.id !== id))
     queryClient.removeQueries({ queryKey: detailKey })
   } else if (action === "created") {
     // We can't tell which filtered variants a new task belongs to, so let the
@@ -33,7 +33,7 @@ export function applyBoardEvent(queryClient: QueryClient, { action, task }: Boar
     if (queryClient.getQueryData(detailKey)) {
       queryClient.setQueryData<Task>(detailKey, (prev) => (prev ? { ...prev, ...task } : prev))
     }
-    patchLists(queryClient, listsKey, (list) =>
+    patchLists(queryClient, projectId, (list) =>
       list.map((t) => (t.id === id ? { ...t, ...task } : t)),
     )
     queryClient.invalidateQueries({ queryKey: listsKey })
@@ -58,13 +58,17 @@ export function applyNotificationEvent(queryClient: QueryClient, notification: N
   queryClient.setQueryData<Notification[]>(qk.notifications, [notification, ...current])
 }
 
-// Run `fn` over every cached variant of a task-list key (there's one per filter combo).
+// Run `fn` over every cached variant of a task-list key (there's one per filter
+// combo). Scoped to list keys only — the task detail entry shares the `tasks`
+// prefix but holds a single Task, not an array.
 function patchLists(
   queryClient: QueryClient,
-  listsKey: QueryKey,
+  projectId: string,
   fn: (list: Task[]) => Task[],
 ) {
-  for (const [key, list] of queryClient.getQueriesData<Task[]>({ queryKey: listsKey })) {
+  for (const [key, list] of queryClient.getQueriesData<Task[]>({
+    predicate: (q) => isTaskListKey(projectId, q.queryKey),
+  })) {
     if (list) queryClient.setQueryData<Task[]>(key, fn(list))
   }
 }

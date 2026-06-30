@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { TaskStatus } from '@cadence/types'
 import { apiFetch } from '../../lib/api'
-import { qk } from '../../lib/query-keys'
+import { qk, isTaskListKey } from '../../lib/query-keys'
 import type { Task } from '../tasks/hooks'
 
 // Optimistic status move (F5). Patches the task by id across every cached board
@@ -18,8 +18,11 @@ export function useMoveTask(projectId: string) {
     onMutate: async ({ taskId, status }) => {
       const tasksKey = qk.project(projectId).tasks()
       await queryClient.cancelQueries({ queryKey: tasksKey })
-      // Snapshot every cached list variant (each filter combo) for rollback.
-      const snapshots = queryClient.getQueriesData<Task[]>({ queryKey: tasksKey })
+      // Snapshot every cached list variant (each filter combo) for rollback — only
+      // list keys, never the task detail entry that shares the `tasks` prefix.
+      const snapshots = queryClient.getQueriesData<Task[]>({
+        predicate: (q) => isTaskListKey(projectId, q.queryKey),
+      })
       for (const [key, list] of snapshots) {
         if (!list) continue
         queryClient.setQueryData<Task[]>(

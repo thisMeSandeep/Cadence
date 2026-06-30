@@ -4,6 +4,8 @@
 //
 // Filters are tightened to a real schema when the board lands; until then a
 // serializable record is enough to key distinct task lists apart.
+import type { QueryKey } from "@tanstack/react-query"
+
 type TaskFilters = Record<string, unknown>
 
 export const qk = {
@@ -46,3 +48,15 @@ export const qk = {
     }),
   }),
 } as const
+
+// True only for a project's task *list* queries — the bare key or one with a
+// filters object as its last segment. The task *detail* key shares the
+// `[..., "tasks"]` prefix but ends in a string id, so a plain prefix match would
+// wrongly include it; patching that single Task object as if it were a list array
+// throws. Use this to scope list snapshots/patches (board move, field edit, SSE).
+export function isTaskListKey(projectId: string, key: QueryKey): boolean {
+  if (key[0] !== "projects" || key[1] !== projectId || key[2] !== "tasks") return false
+  if (key.length === 3) return true // bare list
+  // A filtered list ends in the filters object; a detail/nested key ends in an id string.
+  return key.length === 4 && typeof key[3] === "object" && key[3] !== null
+}
