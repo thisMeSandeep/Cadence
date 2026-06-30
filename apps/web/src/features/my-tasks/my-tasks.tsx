@@ -5,6 +5,7 @@ import { useMyTasks, type MyTask } from './queries'
 import { TaskCard } from '../tasks/task-card'
 import { EmptyState } from '../../components/empty-state'
 import { Skeleton } from '../../components/ui/skeleton'
+import { BackButton } from '../../components/custom-components/back-button'
 
 type ProjectGroup = {
   workspaceSlug: string
@@ -42,18 +43,22 @@ export function MyTasks() {
 
   if (!tasks?.length) {
     return (
-      <div className="flex min-h-[60vh] items-stretch p-6">
-        <EmptyState
-          variant="no-task"
-          title="Nothing assigned to you"
-          description="Tasks assigned to you across all your projects will appear here."
-        />
+      <div className="flex min-h-[60vh] flex-col p-6">
+        <BackButton />
+        <div className="flex flex-1 items-stretch">
+          <EmptyState
+            variant="no-task"
+            title="Nothing assigned to you"
+            description="Tasks assigned to you across all your projects will appear here."
+          />
+        </div>
       </div>
     )
   }
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8 p-6">
+      <BackButton className="-mb-4" />
       <h1 className="flex items-center gap-2 text-lg font-semibold">
         <Icon icon="fluent-emoji-flat:bullseye" className="size-6 shrink-0" />
         My Tasks

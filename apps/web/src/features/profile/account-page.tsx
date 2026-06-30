@@ -1,8 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
-  ArrowLeft,
   BriefcaseBusiness,
   Camera,
   ExternalLink,
@@ -40,6 +38,7 @@ import {
 } from "../../components/ui/select";
 import { cn } from "../../lib/utils";
 import { monogram } from "../../lib/accent";
+import { BackButton } from "../../components/custom-components/back-button";
 
 const STATUS_MESSAGE_LIMIT = 120;
 const BIO_LIMIT = 160;
@@ -56,7 +55,6 @@ export function AccountPage() {
 
 function AccountForm({ profile }: { profile: Profile }) {
   const update = useUpdateProfile();
-  const router = useRouter();
   const [name, setName] = useState(profile.name);
   const [jobTitle, setJobTitle] = useState(profile.jobTitle ?? "");
   const [pronouns, setPronouns] = useState(profile.pronouns ?? "");
@@ -111,15 +109,7 @@ function AccountForm({ profile }: { profile: Profile }) {
   return (
     <div className="h-[calc(100svh-4rem)] overflow-y-auto">
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="-ml-2 mb-4 text-muted-foreground"
-          onClick={() => router.history.back()}
-        >
-          <ArrowLeft data-icon="inline-start" />
-          Back
-        </Button>
+        <BackButton />
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">
             Profile settings

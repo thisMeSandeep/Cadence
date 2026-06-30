@@ -1,5 +1,5 @@
-import { Link, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, Briefcase, CalendarDays, MapPin, Pencil } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Briefcase, CalendarDays, MapPin, Pencil } from "lucide-react";
 import { usePublicProfile, type Profile } from "./queries";
 import { StatusBadge } from "./status-badge";
 import {
@@ -9,6 +9,7 @@ import {
 } from "../../components/ui/avatar";
 import { Button } from "../../components/ui/button";
 import { Skeleton } from "../../components/ui/skeleton";
+import { BackButton } from "../../components/custom-components/back-button";
 import { monogram } from "../../lib/accent";
 
 function formatJoined(iso: string) {
@@ -93,21 +94,12 @@ export function ProfileCard({
 // Route-level read-only view for a teammate by id.
 export function PublicProfile({ userId }: { userId: string }) {
   const { data: profile, isPending } = usePublicProfile(userId);
-  const router = useRouter();
   if (isPending) return <Skeleton className="m-6 h-64 max-w-2xl" />;
   if (!profile)
     return <p className="p-6 text-sm text-muted-foreground">User not found.</p>;
   return (
     <div className="mx-auto max-w-2xl p-6">
-      <Button
-        variant="ghost"
-        size="sm"
-        className="-ml-2 mb-4 text-muted-foreground"
-        onClick={() => router.history.back()}
-      >
-        <ArrowLeft data-icon="inline-start" />
-        Back
-      </Button>
+      <BackButton />
       <ProfileCard profile={profile} />
     </div>
   );
