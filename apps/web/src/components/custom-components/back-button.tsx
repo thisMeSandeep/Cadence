@@ -15,10 +15,13 @@ export function BackButton({ label = "Back", className }: BackButtonProps) {
     <Button
       variant="ghost"
       size="sm"
-      className={cn("-ml-2 mb-4 text-muted-foreground", className)}
+      className={cn("group -ml-2 mb-4 self-start text-muted-foreground hover:bg-transparent", className)}
       onClick={() => router.history.back()}
     >
-      <ArrowLeft data-icon="inline-start" />
+      <ArrowLeft
+        data-icon="inline-start"
+        className="transition-transform duration-200 group-hover:-translate-x-0.5"
+      />
       {label}
     </Button>
   );
