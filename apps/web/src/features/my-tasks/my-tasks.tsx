@@ -44,7 +44,7 @@ export function MyTasks() {
     return (
       <div className="flex min-h-[60vh] items-stretch p-6">
         <EmptyState
-          variant="no-event"
+          variant="no-task"
           title="Nothing assigned to you"
           description="Tasks assigned to you across all your projects will appear here."
         />
