@@ -16,13 +16,6 @@ const credentials = {
   secure: true,
 };
 
-// The SDK signs each request from its global singleton config — it reads api_secret
-// from there, not from per-call upload options. So we configure it globally. We also
-// re-apply this right before every call: under `bun --hot` our module is re-evaluated
-// while the cloudinary dependency keeps its persistent singleton, which can leave the
-// config stale (or unset) at request time and send the request unsigned, which
-// Cloudinary rejects with "Upload preset must be specified". Re-applying is cheap and
-// makes signing deterministic.
 function ensureConfigured() {
   cloudinary.config(credentials);
 }
@@ -31,9 +24,6 @@ if (configured) {
   ensureConfigured();
   logger.info("Cloudinary configured (signed uploads enabled)");
 } else if (env.CLOUDINARY_CLOUD_NAME || env.CLOUDINARY_API_KEY || env.CLOUDINARY_API_SECRET) {
-  // Partial config: some keys set but not all. A signed upload can't be built, and
-  // Cloudinary rejects the unsigned request with "Upload preset must be specified".
-  // Log which keys are missing (presence only, never values) so it's obvious.
   logger.warn(
     {
       cloudName: Boolean(env.CLOUDINARY_CLOUD_NAME),
@@ -45,10 +35,6 @@ if (configured) {
 } else {
   logger.info("Cloudinary not configured — uploads return stub URLs");
 }
-
-// All attachments live under a dedicated, predictable tree:
-//   <base>/projects/<projectId>/tasks/<taskId>
-// so a task's files are grouped together and easy to find or purge in the Cloudinary console.
 function folderFor(projectId: string, taskId: string) {
   return `${env.CLOUDINARY_FOLDER}/projects/${projectId}/tasks/${taskId}`;
 }
@@ -67,28 +53,31 @@ export async function uploadAvatar(opts: {
     return { url: `stub://${folder}/${opts.userId}`, publicId: "" };
   }
   ensureConfigured();
-  const result = await new Promise<{ secure_url: string; public_id: string }>(
-    (resolve, reject) => {
-      const stream = cloudinary.uploader.upload_stream(
-        {
-          folder,
-          public_id: opts.userId,
-          overwrite: true,
-          resource_type: "image",
-          // Square, face-aware crop keeps avatars consistent.
-          transformation: [
-            { width: 256, height: 256, crop: "fill", gravity: "face" },
-          ],
-        },
-        (error, res) => {
-          if (error || !res) reject(error ?? new Error("Upload failed"));
-          else resolve(res);
-        },
-      );
-      stream.end(opts.buffer);
-    },
-  );
-  return { url: result.secure_url, publicId: result.public_id };
+  const result = await new Promise<{
+    secure_url: string;
+    public_id: string;
+    eager?: { secure_url: string }[];
+  }>((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder,
+        public_id: opts.userId,
+        overwrite: true,
+        resource_type: "image",
+        eager: [{ width: 256, height: 256, crop: "fill", gravity: "face" }],
+      },
+      (error, res) => {
+        if (error || !res) reject(error ?? new Error("Upload failed"));
+        else resolve(res);
+      },
+    );
+    stream.end(opts.buffer);
+  });
+  // Prefer the cropped derivation; fall back to the original if it's absent.
+  return {
+    url: result.eager?.[0]?.secure_url ?? result.secure_url,
+    publicId: result.public_id,
+  };
 }
 
 export async function uploadAttachment(opts: {

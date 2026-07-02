@@ -25,8 +25,6 @@ import { Skeleton } from "./ui/skeleton";
 import { cn } from "../lib/utils";
 
 const workspaceItems = [
-  // Home matches the workspace root exactly so it isn't left highlighted while
-  // you're on a project sub-route — keeping all three items' active behaviour consistent.
   { label: "Home", icon: "fluent-emoji-flat:house", to: "/$workspaceSlug", exact: true },
   { label: "My tasks", icon: "fluent-emoji-flat:bullseye", to: "/my-tasks", exact: false },
   {
