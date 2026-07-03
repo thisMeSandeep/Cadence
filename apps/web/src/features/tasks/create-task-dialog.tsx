@@ -11,6 +11,7 @@ import {
   type TaskStatus,
 } from '@cadence/types'
 import { ApiError } from '../../lib/api'
+import { cn } from '../../lib/utils'
 import { useProjectMembers } from '../projects/team-queries'
 import { useCreateTask } from './hooks'
 import { Button } from '../../components/ui/button'
@@ -48,7 +49,44 @@ const STATUS_LABELS: Record<TaskStatus, string> = {
   done: 'Done',
 }
 
+const PRIORITY_LABELS: Record<Priority, string> = {
+  critical: 'Critical',
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+}
+
+// Dot colors mirror the task badges' visual language so the modal reads as part
+// of the same system (badges.tsx). Solid tokens since dots are small.
+const STATUS_DOT: Record<TaskStatus, string> = {
+  backlog: 'bg-muted-foreground/40',
+  todo: 'bg-chart-2',
+  in_progress: 'bg-chart-1',
+  in_review: 'bg-chart-3',
+  done: 'bg-primary',
+}
+
+const PRIORITY_DOT: Record<Priority, string> = {
+  critical: 'bg-destructive',
+  high: 'bg-chart-4',
+  medium: 'bg-chart-2',
+  low: 'bg-muted-foreground/50',
+}
+
 const NONE = 'none' // Select sentinel for "no value" (Radix items need non-empty values).
+
+function Dot({ className }: { className: string }) {
+  return <span className={cn('size-2 shrink-0 rounded-full', className)} />
+}
+
+// Small initial avatar for assignee rows.
+function Avatar({ name }: { name: string }) {
+  return (
+    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-semibold text-primary">
+      {name.charAt(0).toUpperCase()}
+    </span>
+  )
+}
 
 type TitleForm = { title: string; description: string }
 
@@ -113,10 +151,22 @@ export function CreateTaskDialog({
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent>
+      <DialogContent
+        className="sm:max-w-lg"
+        // A Select's list is portaled outside the dialog, so dismissing it with an
+        // outside click is otherwise also seen as "interact outside the dialog" and
+        // closes it. Ignore the interaction while any select popover is still open.
+        onInteractOutside={(e) => {
+          if (document.querySelector('[data-slot="select-content"]')) {
+            e.preventDefault()
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>New task</DialogTitle>
-          <DialogDescription>Add a task to this project.</DialogDescription>
+          <DialogDescription>
+            Capture the work, then set how it should be tracked.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit}>
           <FieldGroup>
@@ -125,6 +175,8 @@ export function CreateTaskDialog({
               <FieldLabel htmlFor="title">Title</FieldLabel>
               <Input
                 id="title"
+                placeholder="What needs to be done?"
+                autoComplete="off"
                 aria-invalid={!!errors.title}
                 {...register('title', { required: 'Title is required' })}
               />
@@ -132,74 +184,103 @@ export function CreateTaskDialog({
             </Field>
             <Field>
               <FieldLabel htmlFor="description">Description</FieldLabel>
-              <Textarea id="description" {...register('description')} />
+              <Textarea
+                id="description"
+                rows={3}
+                placeholder="Add context, acceptance criteria, or links (optional)."
+                className="resize-none"
+                {...register('description')}
+              />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field>
-                <FieldLabel htmlFor="status">Status</FieldLabel>
-                <Select value={status} onValueChange={(v) => setStatus(v as TaskStatus)}>
-                  <SelectTrigger id="status">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TASK_STATUSES.map((s) => (
-                      <SelectItem key={s} value={s}>
-                        {STATUS_LABELS[s]}
+
+            {/* Metadata — how the task is tracked, grouped under a divider so it
+                reads as secondary to the title/description above. */}
+            <div className="mt-1 border-t pt-4">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+                <Field>
+                  <FieldLabel htmlFor="status">Status</FieldLabel>
+                  <Select value={status} onValueChange={(v) => setStatus(v as TaskStatus)}>
+                    <SelectTrigger id="status" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TASK_STATUSES.map((s) => (
+                        <SelectItem key={s} value={s}>
+                          <Dot className={STATUS_DOT[s]} />
+                          {STATUS_LABELS[s]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="priority">Priority</FieldLabel>
+                  <Select value={priority} onValueChange={(v) => setPriority(v as Priority)}>
+                    <SelectTrigger id="priority" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PRIORITIES.map((p) => (
+                        <SelectItem key={p} value={p}>
+                          <Dot className={PRIORITY_DOT[p]} />
+                          {PRIORITY_LABELS[p]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="assignee">Assignee</FieldLabel>
+                  <Select value={assigneeId} onValueChange={setAssigneeId}>
+                    <SelectTrigger id="assignee" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NONE}>
+                        <span className="text-muted-foreground">Unassigned</span>
                       </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="priority">Priority</FieldLabel>
-                <Select value={priority} onValueChange={(v) => setPriority(v as Priority)}>
-                  <SelectTrigger id="priority" className="capitalize">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PRIORITIES.map((p) => (
-                      <SelectItem key={p} value={p} className="capitalize">
-                        {p}
+                      {members?.map((m) => (
+                        <SelectItem key={m.userId} value={m.userId}>
+                          <Avatar name={m.name} />
+                          {m.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="size">Size</FieldLabel>
+                  <Select value={size} onValueChange={(v) => setSize(v as TaskSize | typeof NONE)}>
+                    <SelectTrigger id="size" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NONE}>
+                        <span className="text-muted-foreground">None</span>
                       </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="assignee">Assignee</FieldLabel>
-                <Select value={assigneeId} onValueChange={setAssigneeId}>
-                  <SelectTrigger id="assignee">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={NONE}>Unassigned</SelectItem>
-                    {members?.map((m) => (
-                      <SelectItem key={m.userId} value={m.userId}>
-                        {m.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="size">Size</FieldLabel>
-                <Select value={size} onValueChange={(v) => setSize(v as TaskSize | typeof NONE)}>
-                  <SelectTrigger id="size">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={NONE}>None</SelectItem>
-                    {TASK_SIZES.map((s) => (
-                      <SelectItem key={s} value={s}>
-                        {s}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
+                      {TASK_SIZES.map((s) => (
+                        <SelectItem key={s} value={s}>
+                          <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-muted text-[10px] font-semibold text-muted-foreground">
+                            {s}
+                          </span>
+                          {s}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              </div>
             </div>
           </FieldGroup>
           <DialogFooter className="mt-6">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setOpen(false)}
+              disabled={isSubmitting}
+            >
+              Cancel
+            </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting && <Spinner data-icon="inline-start" />}
               Create task

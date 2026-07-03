@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { Check, ChevronsUpDown, LayoutGrid, Plus, Settings } from "lucide-react";
 import { useWorkspaces } from "./queries";
 import { CreateWorkspaceDialog } from "./create-workspace-dialog";
+import { cn } from "../../lib/utils";
 import { Button } from "../../components/ui/button";
 import { Skeleton } from "../../components/ui/skeleton";
 import {
@@ -49,20 +50,34 @@ export function WorkspaceSwitcher() {
           <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
           <DropdownMenuGroup>
             {workspaces?.length ? (
-              workspaces.map((w) => (
-                <DropdownMenuItem
-                  key={w.id}
-                  onSelect={() =>
-                    navigate({
-                      to: "/$workspaceSlug",
-                      params: { workspaceSlug: w.slug },
-                    })
-                  }
-                >
-                  <span className="truncate">{w.name}</span>
-                  {w.slug === workspaceSlug && <Check data-icon="inline-end" />}
-                </DropdownMenuItem>
-              ))
+              workspaces.map((w) => {
+                const isActive = w.slug === workspaceSlug;
+                return (
+                  <DropdownMenuItem
+                    key={w.id}
+                    className={cn("gap-2", isActive && "bg-sidebar-accent")}
+                    onSelect={() =>
+                      navigate({
+                        to: "/$workspaceSlug",
+                        params: { workspaceSlug: w.slug },
+                      })
+                    }
+                  >
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-xs font-semibold text-primary">
+                      {w.name.charAt(0).toUpperCase()}
+                    </span>
+                    <span className={cn("truncate", isActive && "font-medium")}>
+                      {w.name}
+                    </span>
+                    {isActive && (
+                      <Check
+                        data-icon="inline-end"
+                        className="text-green-600 dark:text-green-500"
+                      />
+                    )}
+                  </DropdownMenuItem>
+                );
+              })
             ) : (
               <DropdownMenuItem disabled>No workspaces yet</DropdownMenuItem>
             )}
