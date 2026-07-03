@@ -91,4 +91,6 @@ logger.info({ port: env.PORT }, "API server starting");
 export default {
   port: env.PORT,
   fetch: app.fetch,
+  // File uploads proxy through to Cloudinary, which can exceed Bun's 10s default.
+  idleTimeout: 60,
 };

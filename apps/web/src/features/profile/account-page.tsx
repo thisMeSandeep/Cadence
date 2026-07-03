@@ -173,10 +173,12 @@ function AccountForm({ profile }: { profile: Profile }) {
           <div className="space-y-6">
             <section className="rounded-xl border bg-card p-5 shadow-sm">
               <div className="flex items-center justify-between gap-4">
-                <h2 className="text-xl font-semibold tracking-tight">Status</h2>
-                <span className="inline-flex size-10 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
-                  <Sparkles className="size-5" />
-                </span>
+                <div className="flex items-center gap-3">
+                  <Sparkles className="size-4 text-primary" />
+                  <h2 className="text-xl font-semibold tracking-tight">
+                    Status
+                  </h2>
+                </div>
               </div>
 
               <FieldGroup className="mt-5 gap-5">
@@ -262,7 +264,7 @@ function AccountForm({ profile }: { profile: Profile }) {
             <section className="rounded-xl border bg-card p-5 shadow-sm">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <UserRound className="size-5 text-primary" />
+                  <UserRound className="size-4 text-primary" />
                   <h2 className="text-xl font-semibold tracking-tight">
                     Details
                   </h2>
@@ -350,9 +352,7 @@ function AccountForm({ profile }: { profile: Profile }) {
 
           <aside className="space-y-6">
             <section className="rounded-xl border bg-card p-6 shadow-sm">
-              <span className="inline-flex size-14 items-center justify-center rounded-full bg-primary/15 text-primary">
-                <Eye className="size-7" />
-              </span>
+              <Eye className="size-5 text-primary" strokeWidth={1.75} />
               <h2 className="mt-5 text-xl font-semibold tracking-tight">
                 Your profile is visible to
               </h2>

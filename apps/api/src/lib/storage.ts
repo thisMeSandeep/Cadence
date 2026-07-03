@@ -2,13 +2,12 @@ import { v2 as cloudinary } from "cloudinary";
 import { logger } from "@cadence/logger";
 import { env } from "../config/env";
 
-// The single file-storage entry point. Env-gated like email: without Cloudinary credentials we
-// skip the upload and return a stub, so local dev and self-hosting aren't blocked. Swap this
-// module to change provider.
+
 const configured = Boolean(
   env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET,
 );
 
+//  cloudinary keys
 const credentials = {
   cloud_name: env.CLOUDINARY_CLOUD_NAME,
   api_key: env.CLOUDINARY_API_KEY,
@@ -16,12 +15,8 @@ const credentials = {
   secure: true,
 };
 
-function ensureConfigured() {
-  cloudinary.config(credentials);
-}
-
 if (configured) {
-  ensureConfigured();
+  cloudinary.config(credentials);
   logger.info("Cloudinary configured (signed uploads enabled)");
 } else if (env.CLOUDINARY_CLOUD_NAME || env.CLOUDINARY_API_KEY || env.CLOUDINARY_API_SECRET) {
   logger.warn(
@@ -52,7 +47,6 @@ export async function uploadAvatar(opts: {
     logger.warn({ folder }, "avatar not uploaded (Cloudinary not configured)");
     return { url: `stub://${folder}/${opts.userId}`, publicId: "" };
   }
-  ensureConfigured();
   const result = await new Promise<{
     secure_url: string;
     public_id: string;
@@ -60,6 +54,7 @@ export async function uploadAvatar(opts: {
   }>((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       {
+        ...credentials, // sign per-call so uploads never depend on global config state
         folder,
         public_id: opts.userId,
         overwrite: true,
@@ -80,6 +75,8 @@ export async function uploadAvatar(opts: {
   };
 }
 
+
+//  Upload attachment function 
 export async function uploadAttachment(opts: {
   buffer: Buffer;
   filename: string;
@@ -96,11 +93,10 @@ export async function uploadAttachment(opts: {
     return { url: `stub://${folder}/${opts.filename}`, publicId: "" };
   }
 
-  ensureConfigured();
   // resource_type "auto" lets Cloudinary handle images, video, and raw files alike.
   const result = await new Promise<{ secure_url: string; public_id: string }>((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder, resource_type: "auto", use_filename: true, unique_filename: true },
+      { ...credentials, folder, resource_type: "auto", use_filename: true, unique_filename: true },
       (error, res) => {
         if (error || !res) reject(error ?? new Error("Upload failed"));
         else resolve(res);
@@ -121,8 +117,8 @@ function resourceTypeFromUrl(url: string): "image" | "video" | "raw" {
 
 export async function deleteAttachment(publicId: string, url: string) {
   if (!configured || !publicId) return;
-  ensureConfigured();
   await cloudinary.uploader.destroy(publicId, {
+    ...credentials,
     resource_type: resourceTypeFromUrl(url),
   });
 }
