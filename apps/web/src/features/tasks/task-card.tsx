@@ -1,6 +1,7 @@
 import { Icon } from "@iconify/react";
 import { CheckSquare, TriangleAlert } from "lucide-react";
 import { cn } from "../../lib/utils";
+import { stripMarkdown } from "../../lib/markdown";
 import type { Task } from "./hooks";
 import { PriorityBadge, SizeBadge } from "./badges";
 import {
@@ -52,7 +53,7 @@ export function TaskCard({
           </p>
           {task.description && (
             <p className="mt-1 line-clamp-1 text-xs leading-5 text-muted-foreground">
-              {task.description}
+              {stripMarkdown(task.description)}
             </p>
           )}
         </div>

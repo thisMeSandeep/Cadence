@@ -17,6 +17,7 @@ import { Comments } from './comments'
 import { ActivityFeed } from './activity'
 import { BlockedField } from './task-fields/blocked-field'
 import { ExpandDescriptionButton } from '../ai/expand-description'
+import { Markdown } from '../../components/markdown'
 import { Input } from '../../components/ui/input'
 import { Textarea } from '../../components/ui/textarea'
 import { Field, FieldLabel } from '../../components/ui/field'
@@ -53,11 +54,21 @@ export function TaskDetailBody({
   patch: (patch: UpdateTaskInput, label: string) => void
 }) {
   const [description, setDescription] = useState(task.description ?? '')
+  // Description renders as markdown; click switches to a raw-markdown editor.
+  const [editingDesc, setEditingDesc] = useState(false)
   // Re-seed the local field when the drawer swaps to a different task.
   const [seededId, setSeededId] = useState(task.id)
   if (seededId !== task.id) {
     setDescription(task.description ?? '')
+    setEditingDesc(false)
     setSeededId(task.id)
+  }
+
+  function saveDescription() {
+    setEditingDesc(false)
+    if (description !== (task.description ?? '')) {
+      patch({ description: description.trim() || null }, 'description')
+    }
   }
 
   const memberName = (id: string | null) =>
@@ -72,19 +83,40 @@ export function TaskDetailBody({
             <ExpandDescriptionButton
               title={task.title}
               description={description}
-              onExpanded={setDescription}
+              onExpanded={(text) => {
+                setDescription(text)
+                setEditingDesc(true)
+              }}
             />
           </div>
-          <Textarea
-            id="description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            onBlur={() =>
-              description !== (task.description ?? '') &&
-              patch({ description: description.trim() || null }, 'description')
-            }
-            className="min-h-32"
-          />
+          {editingDesc ? (
+            <Textarea
+              id="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              onBlur={saveDescription}
+              placeholder="Describe the task. Markdown supported."
+              autoFocus
+              className="min-h-32"
+            />
+          ) : description.trim() ? (
+            <button
+              type="button"
+              onClick={() => setEditingDesc(true)}
+              className="rounded-md px-1 py-1 text-left transition-colors hover:bg-muted/50"
+              aria-label="Edit description"
+            >
+              <Markdown>{description}</Markdown>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setEditingDesc(true)}
+              className="rounded-md px-1 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-muted/50"
+            >
+              Add a description…
+            </button>
+          )}
         </Field>
         <SubTasks projectId={projectId} taskId={task.id} />
         <Relations projectId={projectId} taskId={task.id} />
