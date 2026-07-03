@@ -10,7 +10,6 @@ import {
   PanelLeft,
   PanelLeftClose,
   Rocket,
-  Search,
   SlidersHorizontal,
   Users,
 } from "lucide-react";
@@ -200,14 +199,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </div>
           <div className="flex-1" />
-          <label className="hidden h-9 w-full max-w-sm items-center gap-2 rounded-md border bg-card px-3 text-sm text-muted-foreground shadow-xs lg:flex">
-            <Search className="size-4" />
-            <span className="flex-1">Search...</span>
-            <kbd className="rounded border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
-              ⌘K
-            </kbd>
-          </label>
-          <div className="h-5 w-px bg-border" />
           <Button
             variant="ghost"
             size="icon"
