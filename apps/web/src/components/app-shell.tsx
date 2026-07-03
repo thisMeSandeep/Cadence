@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from "motion/react";
 import { Icon } from "@iconify/react";
 import {
   ChevronDown,
-  CircleHelp,
   Inbox,
   LayoutDashboard,
   PanelLeft,
@@ -18,6 +17,7 @@ import { useProjects } from "../features/projects/queries";
 import { WorkspaceSwitcher } from "../features/workspaces/workspace-switcher";
 import { projectIconName } from "../features/projects/project-icons";
 import { NotificationBell } from "../features/notifications/notification-bell";
+import { HelpMenu } from "./help-menu";
 import { UserMenu } from "./user-menu";
 import { Button } from "./ui/button";
 import { Skeleton } from "./ui/skeleton";
@@ -199,14 +199,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </div>
           <div className="flex-1" />
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8 text-muted-foreground"
-            aria-label="Help"
-          >
-            <CircleHelp />
-          </Button>
+          <HelpMenu />
           <Button
             variant="ghost"
             size="icon"
